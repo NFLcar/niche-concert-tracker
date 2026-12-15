@@ -1,4 +1,4 @@
-name: Weekly WhatsApp Concert Digest
+name: Weekly Push Concert Digest
 
 on:
   schedule:
@@ -24,9 +24,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Send weekly digest
         env:
-          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
-          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
-          WHATSAPP_TO: ${{ secrets.WHATSAPP_TO }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python src/poll.py --digest
       - name: Commit digest notification state
         run: |

@@ -99,7 +99,7 @@ class ExtractConcertTests(unittest.TestCase):
         self.assertEqual(result["title"], "Live")
         self.assertEqual(result["date"], "2027-01-01")
         self.assertEqual(result["venue"], "Haezor")
-        self.assertEqual(calls["model"], "gemini-2.5-flash")
+        self.assertEqual(calls["model"], "gemini-3.5-flash-lite")
         self.assertEqual(calls["config"]["response_mime_type"], "application/json")
 
     def test_gemini_failure_raises_extract_error(self):

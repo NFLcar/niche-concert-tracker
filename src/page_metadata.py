@@ -15,6 +15,8 @@ TICKETING_DOMAINS = (
     "makore.co.il",
 )
 
+INSTAGRAM_DOMAINS = ("instagram.com",)
+
 _RELEVANT_META = (
     ("og:title", "OG title"),
     ("og:description", "OG description"),
@@ -24,8 +26,7 @@ _RELEVANT_META = (
 )
 
 
-def is_ticketing_url(url: str) -> bool:
-    """Return True only for http(s) URLs on one of the tracked ticketing sites."""
+def _is_domain_url(url: str, domains: tuple[str, ...]) -> bool:
     if not url:
         return False
     try:
@@ -35,7 +36,17 @@ def is_ticketing_url(url: str) -> bool:
     if parsed.scheme not in ("http", "https"):
         return False
     host = (parsed.hostname or "").lower().rstrip(".")
-    return any(host == domain or host.endswith("." + domain) for domain in TICKETING_DOMAINS)
+    return any(host == domain or host.endswith("." + domain) for domain in domains)
+
+
+def is_ticketing_url(url: str) -> bool:
+    """Return True only for http(s) URLs on one of the tracked ticketing sites."""
+    return _is_domain_url(url, TICKETING_DOMAINS)
+
+
+def is_instagram_url(url: str) -> bool:
+    """Return True only for http(s) Instagram URLs (posts, reels, profiles)."""
+    return _is_domain_url(url, INSTAGRAM_DOMAINS)
 
 
 def _normalize(text: str) -> str:

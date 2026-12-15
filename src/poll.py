@@ -15,13 +15,13 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import requests
 
 from extract_events import ExtractError, extract_concert_from_content, extractor_enabled
-from notify_whatsapp import (
+from notify_push import (
     format_concert_alert,
     format_release_alert,
-    is_whatsapp_configured,
-    send_whatsapp_message,
+    is_push_configured,
+    send_push_notification,
 )
-from page_metadata import extract_page_hints, is_ticketing_url
+from page_metadata import extract_page_hints, is_instagram_url, is_ticketing_url
 from sync_spotify import get_spotify_access_token
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,7 +42,6 @@ USER_AGENT = (
 DEFAULT_NEW_RELEASE_DAYS = 14
 DEFAULT_DIGEST_RELEASE_DAYS = 30
 MAX_PAGES_PER_ARTIST = 4
-MAX_IG_POSTS_PER_ARTIST = 5
 MAX_DIGEST_EVENTS = 15
 MAX_DIGEST_RELEASES = 10
 
@@ -162,58 +161,53 @@ def poll_spotify_releases(artists: list[dict], releases: list[dict], today_iso: 
 
 
 def poll_instagram(artists: list[dict], state: dict, today_iso: str) -> list[tuple]:
-    if not extractor_enabled():
-        print("[IG] GEMINI_API_KEY not set; skipping Instagram check.")
+    """Search public Instagram posts through Serper/Brave (no Instagram login needed)."""
+    if not (os.getenv("SERPER_API_KEY") or os.getenv("BRAVE_API_KEY")):
+        print("[IG] No SERPER_API_KEY or BRAVE_API_KEY set; skipping Instagram search.")
         return []
-    try:
-        import instaloader
-    except ImportError:
-        print("[IG] instaloader not installed; skipping.")
+    if not extractor_enabled():
+        print("[IG] GEMINI_API_KEY not set; skipping Instagram extraction.")
         return []
 
-    loader = instaloader.Instaloader(
-        download_pictures=False,
-        download_videos=False,
-        download_video_thumbnails=False,
-        save_metadata=False,
-        quiet=True,
-    )
-    seen = set(state.get("seen_ig_shortcodes", []))
+    seen_urls = {u for u in state.get("seen_instagram_urls", []) if is_instagram_url(u)}
     found_events = []
 
     for artist in artists:
         handle = artist.get("ig_handle", "").lstrip("@").strip()
-        if not handle:
+        target = handle or artist.get("name_en", "")
+        if not target:
             continue
-        try:
-            profile = instaloader.Profile.from_username(loader.context, handle)
-            for idx, post in enumerate(profile.get_posts()):
-                if idx >= MAX_IG_POSTS_PER_ARTIST:
-                    break
-                if post.shortcode in seen:
-                    continue
-                post_url = f"https://www.instagram.com/p/{post.shortcode}/"
-                try:
-                    extracted = extract_concert_from_content(
-                        artist_name=artist["name_en"],
-                        text=post.caption or "",
-                        source_url=post_url,
-                        image_url=post.url,
-                        today_iso=today_iso,
-                    )
-                except ExtractError as exc:
-                    # Do not mark as seen, so a transient Gemini failure is retried next run.
-                    print(f"[IG WARN] extraction failed for {post_url}: {exc}")
-                    continue
-                seen.add(post.shortcode)
-                if extracted and (not extracted.get("date") or extracted["date"] >= today_iso):
-                    found_events.append((artist, extracted, "instagram", post_url))
-            time.sleep(2)
-        except Exception as exc:
-            print(f"[IG WARN] @{handle}: {exc}")
-            time.sleep(3)
+        query = (
+            f'site:instagram.com "{target}" '
+            "(הופעה OR כרטיסים OR concert OR tickets OR live)"
+        )
+        for hit in search_web(query):
+            url = (hit.get("url") or "").strip()
+            if not url or url in seen_urls or not is_instagram_url(url):
+                continue
+            text = "\n".join(
+                [
+                    f"Search result title: {hit.get('title', '')}",
+                    f"Search result snippet: {hit.get('snippet', '')}",
+                ]
+            )
+            try:
+                extracted = extract_concert_from_content(
+                    artist_name=artist["name_en"],
+                    text=text,
+                    source_url=url,
+                    today_iso=today_iso,
+                )
+            except ExtractError as exc:
+                # Leave unseen so a transient Gemini failure is retried next run.
+                print(f"[IG WARN] extraction failed for {url}: {exc}")
+                continue
+            seen_urls.add(url)
+            if extracted and (not extracted.get("date") or extracted["date"] >= today_iso):
+                found_events.append((artist, extracted, "instagram", url))
+        time.sleep(0.5)
 
-    state["seen_ig_shortcodes"] = sorted(seen)[-1000:]
+    state["seen_instagram_urls"] = sorted(seen_urls)[-2000:]
     return found_events
 
 
@@ -458,8 +452,8 @@ def deliver_instant_notifications(
     artists_by_id: dict,
     today_iso: str,
 ) -> None:
-    """Send WhatsApp alerts for unnotified instant-mode items; keep failures retryable."""
-    configured = is_whatsapp_configured()
+    """Send push alerts for unnotified instant-mode items; keep failures retryable."""
+    configured = is_push_configured()
     window_days = env_int("NEW_RELEASE_ALERT_DAYS", DEFAULT_NEW_RELEASE_DAYS)
 
     for ev in events:
@@ -474,7 +468,7 @@ def deliver_instant_notifications(
             continue
         if mode != "instant":
             continue
-        sent = send_whatsapp_message(format_concert_alert(ev))
+        sent = send_push_notification(format_concert_alert(ev))
         if sent or not configured:
             ev["notified"] = True
 
@@ -487,7 +481,7 @@ def deliver_instant_notifications(
         if not is_recent_release(rel.get("release_date", ""), today_iso, window_days):
             rel["notified"] = True  # back-catalogue release; show on dashboard only
             continue
-        sent = send_whatsapp_message(format_release_alert(rel))
+        sent = send_push_notification(format_release_alert(rel))
         if sent or not configured:
             rel["notified"] = True
 
@@ -495,12 +489,12 @@ def deliver_instant_notifications(
 def build_digest_message(events: list[dict], releases: list[dict]) -> str:
     if not events and not releases:
         return ""
-    lines = ["🗓️ *Weekly Concert & Release Digest (Israel)*"]
+    lines = ["🗓️ Weekly Concert & Release Digest (Israel)"]
     if events:
-        lines.extend(["", "*Upcoming shows:*"])
+        lines.extend(["", "Upcoming shows:"])
         for ev in events:
             line = (
-                f"• {ev.get('date', '')} — *{ev.get('artist_name', '')}*: "
+                f"• {ev.get('date', '')} — {ev.get('artist_name', '')}: "
                 f"{ev.get('title', '')}"
             )
             venue = ", ".join(p for p in [ev.get("venue"), ev.get("city")] if p)
@@ -511,10 +505,10 @@ def build_digest_message(events: list[dict], releases: list[dict]) -> str:
                 line += f"\n  🎟️ {link}"
             lines.append(line)
     if releases:
-        lines.extend(["", "*New releases:*"])
+        lines.extend(["", "New releases:"])
         for rel in releases:
             line = (
-                f"• *{rel.get('artist_name', '')}* — {rel.get('title', '')} "
+                f"• {rel.get('artist_name', '')} — {rel.get('title', '')} "
                 f"({rel.get('release_type', '')}, {rel.get('release_date', '')})"
             )
             if rel.get("url"):
@@ -563,9 +557,9 @@ def run_digest() -> None:
         print("[Digest] No upcoming digest-mode concerts or releases.")
         return
 
-    sent = send_whatsapp_message(message)
-    if not (sent or not is_whatsapp_configured()):
-        print("[Digest] WhatsApp send failed; will retry next run.")
+    sent = send_push_notification(message)
+    if not (sent or not is_push_configured()):
+        print("[Digest] Push send failed; will retry next run.")
         return
 
     for ev in events_to_send:
@@ -591,8 +585,15 @@ def run_poll(digest_only: bool = False) -> None:
     artists = load_json(DATA_DIR / "artists.json", [])
     events = load_json(DATA_DIR / "events.json", [])
     releases = load_json(DATA_DIR / "releases.json", [])
-    state = load_json(DATA_DIR / "state.json", {"seen_ig_shortcodes": [], "seen_urls": []})
+    state = load_json(
+        DATA_DIR / "state.json",
+        {"seen_urls": [], "seen_instagram_urls": []},
+    )
+    state.pop("seen_ig_shortcodes", None)
     state["seen_urls"] = [u for u in state.get("seen_urls", []) if is_ticketing_url(u)]
+    state["seen_instagram_urls"] = [
+        u for u in state.get("seen_instagram_urls", []) if is_instagram_url(u)
+    ]
 
     new_releases = poll_spotify_releases(artists, releases, today_iso)
     raw_concerts = poll_instagram(artists, state, today_iso) + poll_ticketing(

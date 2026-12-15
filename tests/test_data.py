@@ -16,7 +16,7 @@ class DataFilesTests(unittest.TestCase):
     def test_state_and_feed_are_valid(self):
         state = json.loads((ROOT / "data" / "state.json").read_text(encoding="utf-8"))
         self.assertIsInstance(state.get("seen_urls"), list)
-        self.assertIsInstance(state.get("seen_ig_shortcodes"), list)
+        self.assertIsInstance(state.get("seen_instagram_urls"), list)
         feed = (ROOT / "docs" / "feed.ics").read_text(encoding="utf-8")
         self.assertIn("BEGIN:VCALENDAR", feed)
         self.assertIn("END:VCALENDAR", feed)

@@ -13,7 +13,7 @@ except ImportError:
     genai = None
     types = None
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 SYSTEM_PROMPT = """You extract live concert/show announcements in Israel for a specific artist.
 Return ONLY valid JSON with these exact keys:

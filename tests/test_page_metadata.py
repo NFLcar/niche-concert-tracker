@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from page_metadata import extract_page_hints, is_ticketing_url  # noqa: E402
+from page_metadata import extract_page_hints, is_instagram_url, is_ticketing_url  # noqa: E402
 
 
 class TicketingUrlTests(unittest.TestCase):
@@ -32,6 +32,27 @@ class TicketingUrlTests(unittest.TestCase):
         ):
             with self.subTest(url=url):
                 self.assertFalse(is_ticketing_url(url))
+
+
+class InstagramUrlTests(unittest.TestCase):
+    def test_allows_instagram_urls_only(self):
+        for url in (
+            "https://www.instagram.com/p/abc123/",
+            "https://instagram.com/reel/xyz/",
+            "https://www.instagram.com/artistname/",
+        ):
+            with self.subTest(url=url):
+                self.assertTrue(is_instagram_url(url))
+
+        for url in (
+            "",
+            "https://www.google.com/goto?url=abc",
+            "https://instagram.com.evil.com/p/abc",
+            "https://notinstagram.com/p/abc",
+            "javascript:alert(1)",
+        ):
+            with self.subTest(url=url):
+                self.assertFalse(is_instagram_url(url))
 
 
 class ExtractPageHintsTests(unittest.TestCase):

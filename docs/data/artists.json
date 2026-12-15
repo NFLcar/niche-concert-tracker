@@ -419,5 +419,31 @@
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
+  },
+  {
+    "id": "shmuel",
+    "name_en": "Shmuel",
+    "name_he": "שמואל",
+    "aliases": [
+      "Shmuel",
+      "שמואל"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "bar-tzabary",
+    "name_en": "Bar Tzabary",
+    "name_he": "בר צברי",
+    "aliases": [
+      "Bar Tzabary",
+      "בר צברי"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
   }
 ]

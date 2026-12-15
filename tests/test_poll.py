@@ -126,8 +126,8 @@ class NotificationTests(unittest.TestCase):
             return "Fail" not in message
 
         with patch.dict(os.environ, {}, clear=True), patch.object(
-            poll, "is_whatsapp_configured", return_value=True
-        ), patch.object(poll, "send_whatsapp_message", side_effect=fake_send) as send:
+            poll, "is_push_configured", return_value=True
+        ), patch.object(poll, "send_push_notification", side_effect=fake_send) as send:
             poll.deliver_instant_notifications(events, releases, self.artists, "2026-12-15")
 
         by_id = {item["id"]: item for item in events + releases}
@@ -146,8 +146,8 @@ class NotificationTests(unittest.TestCase):
     def test_dry_run_marks_instant_items_as_handled(self):
         events = [{"id": "e", "artist_id": "instant", "artist_name": "A", "title": "T", "date": "2026-12-20", "notified": False}]
         with patch.dict(os.environ, {}, clear=True), patch.object(
-            poll, "is_whatsapp_configured", return_value=False
-        ), patch.object(poll, "send_whatsapp_message", return_value=False):
+            poll, "is_push_configured", return_value=False
+        ), patch.object(poll, "send_push_notification", return_value=False):
             poll.deliver_instant_notifications(events, [], self.artists, "2026-12-15")
         self.assertTrue(events[0]["notified"])
 
@@ -158,12 +158,87 @@ class NotificationTests(unittest.TestCase):
             [{"artist_name": "B", "title": "Single", "release_type": "single", "release_date": "2026-12-14", "url": "https://s.co/1"}],
         )
         self.assertIn("Upcoming shows:", message)
-        self.assertIn("*A*: Show", message)
+        self.assertIn("A: Show", message)
         self.assertIn("Haezor, Tel Aviv", message)
         self.assertIn("https://t.co/1", message)
         self.assertIn("New releases:", message)
-        self.assertIn("*B* — Single", message)
+        self.assertIn("B — Single", message)
         self.assertIn("https://s.co/1", message)
+        self.assertNotIn("*", message)
+
+
+class PollInstagramTests(unittest.TestCase):
+    def setUp(self):
+        self.artists = [{"id": "a", "name_en": "Artist", "ig_handle": "artistig"}]
+        self.hits = [
+            {"title": "redirect", "snippet": "", "url": "https://www.google.com/goto?url=abc"},
+            {"title": "old", "snippet": "", "url": "https://www.instagram.com/p/old/"},
+            {"title": "fail", "snippet": "", "url": "https://www.instagram.com/p/fail/"},
+            {"title": "not-a-show", "snippet": "", "url": "https://www.instagram.com/p/plain/"},
+            {"title": "show", "snippet": "", "url": "https://www.instagram.com/p/show/"},
+            {"title": "other", "snippet": "", "url": "https://example.com/p/other/"},
+        ]
+
+    def test_filters_non_instagram_and_retries_failed_extractions(self):
+        state = {
+            "seen_instagram_urls": [
+                "https://www.google.com/goto?url=abc",
+                "https://www.instagram.com/p/old/",
+            ]
+        }
+
+        def fake_extract(artist_name, text, source_url, today_iso="", **kwargs):
+            if "/fail/" in source_url:
+                raise ExtractError("temporary Gemini failure")
+            if "/plain/" in source_url:
+                return None
+            return {
+                "title": "Show",
+                "date": "2026-12-20",
+                "time": "20:00",
+                "city": "Tel Aviv",
+                "venue": "Haezor",
+                "ticket_url": "",
+                "confidence": 0.9,
+            }
+
+        with patch.dict(os.environ, {"SERPER_API_KEY": "test"}, clear=True), patch.object(
+            poll, "extractor_enabled", return_value=True
+        ), patch.object(poll, "search_web", return_value=self.hits) as search, patch.object(
+            poll, "extract_concert_from_content", side_effect=fake_extract
+        ), patch.object(poll.time, "sleep", return_value=None):
+            found = poll.poll_instagram(self.artists, state, "2026-12-15")
+
+        search.assert_called_once()
+        query = search.call_args.args[0]
+        self.assertIn('site:instagram.com "artistig"', query)
+        self.assertEqual(len(found), 1)
+        artist, extracted, source_type, url = found[0]
+        self.assertEqual(artist["id"], "a")
+        self.assertEqual(extracted["title"], "Show")
+        self.assertEqual(source_type, "instagram")
+        self.assertEqual(url, "https://www.instagram.com/p/show/")
+        self.assertEqual(
+            state["seen_instagram_urls"],
+            [
+                "https://www.instagram.com/p/old/",
+                "https://www.instagram.com/p/plain/",
+                "https://www.instagram.com/p/show/",
+            ],
+        )
+
+    def test_skips_without_marking_seen_when_gemini_missing(self):
+        state = {"seen_instagram_urls": ["https://www.instagram.com/p/old/"]}
+        with patch.dict(os.environ, {"SERPER_API_KEY": "test"}, clear=True), patch.object(
+            poll, "extractor_enabled", return_value=False
+        ), patch.object(poll, "extract_concert_from_content") as extract, patch.object(
+            poll, "search_web"
+        ) as search:
+            found = poll.poll_instagram(self.artists, state, "2026-12-15")
+        self.assertEqual(found, [])
+        self.assertEqual(state["seen_instagram_urls"], ["https://www.instagram.com/p/old/"])
+        extract.assert_not_called()
+        search.assert_not_called()
 
 
 class PollTicketingTests(unittest.TestCase):
