@@ -19,7 +19,10 @@ Cloud-native tracker for niche artists in Israel—runs 100% on **GitHub Actions
    - `SPOTIFY_CLIENT_ID` & `SPOTIFY_CLIENT_SECRET` (for release checks; add `SPOTIFY_REFRESH_TOKEN` to auto-sync your followed artists)
    - `NTFY_TOPIC` (required for push notifications; use the ntfy.sh topic name or full `https://ntfy.sh/<topic>` URL. Pick a long random topic name because public ntfy.sh topics are readable by anyone who knows the name. If omitted, the poller logs dry-run output.)
    - Optional repo variable: `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`)
-4. **Map your artists:** Edit `data/artists.json` directly in GitHub's web editor to add `ig_handle`, `name_he`, and aliases. Keep `docs/data/*.json` in sync with `data/*.json` (the poll workflow does this automatically when it runs).
+4. **Map your artists:** Open the **Artists & Alerts** tab on the dashboard and use **Edit mapping & alerts** or **+ Add artist**. You can paste an Instagram handle/profile URL and a Spotify artist ID/link; the site validates them and commits both `data/artists.json` and `docs/data/artists.json` to `main` in one commit.
+   - The first time you save from the site, create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to this repository with **Contents: Read and write**, paste it into the dialog, and the dashboard remembers it in that browser's local storage. Use **Forget saved token** on a shared computer.
+   - Spotify IDs must be 22-character artist IDs; Spotify links like `https://open.spotify.com/artist/...` are accepted and converted automatically.
+   - `needs_mapping` is cleared automatically once an Instagram handle or Spotify ID is present.
 5. **Run it:** Go to **Actions -> Daily Concert & Release Poll -> Run workflow** to test immediately. The workflow runs unit tests before polling.
 
 ## Local Development

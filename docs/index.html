@@ -134,6 +134,83 @@
     .links a, .meta a { color: var(--accent); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
     .links a:hover, .meta a:hover { text-decoration: underline; }
     .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--card-hover); }
+    .btn.primary {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { background: rgba(74, 222, 128, 0.22); }
+    .btn.small { padding: 5px 10px; font-size: 0.78rem; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .notice.success {
+      background: rgba(74, 222, 128, 0.12);
+      border-color: rgba(74, 222, 128, 0.4);
+      color: var(--accent);
+    }
+    dialog {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0;
+      width: min(92vw, 520px);
+      max-height: 90vh;
+      overflow: auto;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .dialog-body { padding: 18px 18px 8px; }
+    .dialog-body h2 { margin: 0 0 4px; font-size: 1.1rem; }
+    .hint { color: var(--muted); font-size: 0.8rem; margin: 0 0 12px; }
+    .hint code { color: var(--text); }
+    .form-grid { display: grid; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      min-width: 0;
+      flex: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 0.9rem;
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .token-box {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .token-box summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    .token-box .hint { margin-top: 8px; }
+    .token-box a, .hint a { color: var(--accent); }
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px 18px;
+      flex-wrap: wrap;
+    }
+    #artistFormError { margin-bottom: 10px; font-size: 0.85rem; }
     @media (max-width: 520px) {
       .card-top { flex-direction: column; }
       .badges { justify-content: flex-start; }
@@ -164,17 +241,244 @@
         <option value="upcoming">Upcoming only</option>
         <option value="all">All dates</option>
       </select>
+      <button id="addArtistBtn" type="button" class="btn primary" hidden>+ Add artist</button>
     </div>
 
     <div id="list" class="grid" role="tabpanel"></div>
   </div>
 
+  <dialog id="artistDialog" aria-labelledby="artistDialogTitle">
+    <form id="artistForm" novalidate>
+      <div class="dialog-body">
+        <h2 id="artistDialogTitle">Add artist</h2>
+        <p class="hint" id="artistIdHint"></p>
+        <div id="artistFormError" class="notice" role="alert" hidden></div>
+        <div class="form-grid">
+          <label class="field">English name
+            <input id="fNameEn" type="text" autocomplete="off" required />
+          </label>
+          <label class="field">Hebrew name
+            <input id="fNameHe" type="text" autocomplete="off" placeholder="e.g. בר צברי" />
+          </label>
+          <label class="field">Instagram handle or profile URL
+            <input id="fIg" type="text" autocomplete="off" placeholder="artistname or https://instagram.com/artistname" />
+          </label>
+          <label class="field">Spotify artist ID or link
+            <input id="fSpotify" type="text" autocomplete="off" placeholder="https://open.spotify.com/artist/..." />
+          </label>
+          <label class="field">Aliases (comma-separated)
+            <input id="fAliases" type="text" autocomplete="off" placeholder="Extra names used in search" />
+          </label>
+          <label class="field">Alert mode
+            <select id="fAlert">
+              <option value="instant">Instant alerts</option>
+              <option value="digest">Weekly digest</option>
+              <option value="muted">Muted</option>
+            </select>
+          </label>
+        </div>
+        <details id="tokenDetails" class="token-box">
+          <summary>Save to GitHub</summary>
+          <p class="hint">
+            Saves to <code id="repoLabel">NFLcar/niche-concert-tracker</code> on <code>main</code>.
+            Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a>
+            limited to this repository with <strong>Contents: Read and write</strong>, then paste it here.
+            It is stored only in this browser.
+          </p>
+          <label class="field">GitHub token
+            <input id="fToken" type="password" autocomplete="off" placeholder="github_pat_..." />
+          </label>
+          <p style="margin: 8px 0 0;"><button type="button" id="forgetTokenBtn" class="btn small">Forget saved token</button></p>
+        </details>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" id="cancelArtistBtn">Cancel</button>
+        <button type="submit" class="btn primary" id="saveArtistBtn">Save to GitHub</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const state = { tab: "shows", events: [], releases: [], artists: [], loaded: false };
     const ALERT_LABELS = { instant: "Instant alerts", digest: "Weekly digest", muted: "Muted" };
     const SOURCE_LABELS = { instagram: "Instagram", ticketing: "Ticketing" };
+    const REPO = (() => {
+      const host = window.location.hostname;
+      const firstPath = window.location.pathname.split("/").filter(Boolean)[0] || "";
+      if (host.endsWith(".github.io") && firstPath) {
+        return { owner: host.split(".")[0], repo: firstPath, branch: "main" };
+      }
+      return { owner: "NFLcar", repo: "niche-concert-tracker", branch: "main" };
+    })();
+    const TOKEN_KEY = "nct_github_token";
 
     const $ = (id) => document.getElementById(id);
+
+    function getStoredToken() {
+      try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (err) { return ""; }
+    }
+
+    function storeToken(token) {
+      try { localStorage.setItem(TOKEN_KEY, token); } catch (err) { /* private mode */ }
+    }
+
+    function forgetToken() {
+      try { localStorage.removeItem(TOKEN_KEY); } catch (err) { /* private mode */ }
+    }
+
+    function parseInstagramHandle(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      let handle = raw;
+      if (/^https?:\/\//i.test(raw) || /(^|\.)instagram\.com\//i.test(raw)) {
+        try {
+          const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+          if (!/(^|\.)instagram\.com$/i.test(url.hostname)) {
+            throw new Error("Instagram URL must be on instagram.com.");
+          }
+          handle = url.pathname.split("/").filter(Boolean)[0] || "";
+        } catch (err) {
+          if (err.message === "Instagram URL must be on instagram.com.") throw err;
+          throw new Error("Invalid Instagram URL.");
+        }
+      }
+      handle = handle.replace(/^@+/, "").trim();
+      if (
+        !/^[A-Za-z0-9._]{1,30}$/.test(handle) ||
+        /^\.+$/.test(handle) ||
+        ["instagram.com", "www.instagram.com"].includes(handle.toLowerCase())
+      ) {
+        throw new Error("Enter an Instagram handle (1-30 letters, numbers, dots or underscores) or profile URL.");
+      }
+      if (["p", "reel", "reels", "explore", "stories", "tv"].includes(handle.toLowerCase())) {
+        throw new Error("Use an Instagram profile handle or profile URL, not a post URL.");
+      }
+      return handle;
+    }
+
+    function parseSpotifyId(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      let id = raw;
+      if (/^https?:\/\//i.test(raw) || /(^|\.)spotify\.com\//i.test(raw)) {
+        try {
+          const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+          if (!/(^|\.)spotify\.com$/i.test(url.hostname)) {
+            throw new Error("Spotify link must be on open.spotify.com.");
+          }
+          const parts = url.pathname.split("/").filter(Boolean);
+          const idx = parts.findIndex((part) => part.toLowerCase() === "artist");
+          id = idx >= 0 ? (parts[idx + 1] || "") : "";
+          if (!id) throw new Error("Use a Spotify artist link like https://open.spotify.com/artist/...");
+        } catch (err) {
+          if (err.message.startsWith("Spotify link") || err.message.startsWith("Use a Spotify")) throw err;
+          throw new Error("Invalid Spotify URL.");
+        }
+      }
+      if (!/^[A-Za-z0-9]{22}$/.test(id)) {
+        throw new Error("Enter a 22-character Spotify artist ID or an artist link.");
+      }
+      return id;
+    }
+
+    function slugifyArtist(name) {
+      return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "artist";
+    }
+
+    function uniqueArtistId(base, artists, currentId = "") {
+      const used = new Set(artists.map((a) => a.id).filter((id) => id && id !== currentId));
+      let candidate = base;
+      let n = 2;
+      while (used.has(candidate)) {
+        candidate = `${base}-${n}`;
+        n += 1;
+      }
+      return candidate;
+    }
+
+    function buildAliases(raw, nameEn, nameHe) {
+      const items = String(raw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+      for (const name of [nameEn, nameHe]) {
+        const trimmed = String(name || "").trim();
+        if (trimmed && !items.some((x) => x.toLowerCase() === trimmed.toLowerCase())) items.push(trimmed);
+      }
+      const seen = new Set();
+      return items.filter((item) => {
+        const key = item.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    async function githubFetch(path, token, options = {}) {
+      const resp = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}${path}`, {
+        ...options,
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+      let data = {};
+      try { data = await resp.json(); } catch (err) { /* non-JSON error body */ }
+      if (!resp.ok) {
+        throw new Error(data && data.message ? data.message : `GitHub HTTP ${resp.status}`);
+      }
+      return data;
+    }
+
+    async function fetchRemoteArtists(token) {
+      const data = await githubFetch(
+        `/contents/data/artists.json?ref=${encodeURIComponent(REPO.branch)}&t=${Date.now()}`,
+        token
+      );
+      const content = String(data.content || "").replace(/\s/g, "");
+      if (!content) throw new Error("Could not read data/artists.json from GitHub.");
+      const binary = atob(content);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!Array.isArray(parsed)) throw new Error("data/artists.json is not a list.");
+      return parsed;
+    }
+
+    async function commitArtists(artists, token, message) {
+      const ref = await githubFetch(`/git/ref/heads/${encodeURIComponent(REPO.branch)}`, token);
+      const headSha = ref.object.sha;
+      const headCommit = await githubFetch(`/git/commits/${headSha}`, token);
+      const content = `${JSON.stringify(artists, null, 2)}\n`;
+      const tree = await githubFetch("/git/trees", token, {
+        method: "POST",
+        body: JSON.stringify({
+          base_tree: headCommit.tree.sha,
+          tree: [
+            { path: "data/artists.json", mode: "100644", type: "blob", content },
+            { path: "docs/data/artists.json", mode: "100644", type: "blob", content }
+          ]
+        })
+      });
+      const commit = await githubFetch("/git/commits", token, {
+        method: "POST",
+        body: JSON.stringify({ message, tree: tree.sha, parents: [headSha] })
+      });
+      await githubFetch(`/git/refs/heads/${encodeURIComponent(REPO.branch)}`, token, {
+        method: "PATCH",
+        body: JSON.stringify({ sha: commit.sha, force: false })
+      });
+      return commit.sha;
+    }
+
+    function githubErrorMessage(err) {
+      const message = String(err && err.message ? err.message : err || "Unknown error");
+      if (/Bad credentials/i.test(message)) return "GitHub token is invalid or expired.";
+      if (/Resource not accessible|Not Found/i.test(message)) {
+        return "The token cannot access or write to this repository. Check that it has Contents: Read and write for this repo.";
+      }
+      return message;
+    }
 
     function esc(value) {
       return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -243,8 +547,9 @@
       return `https://calendar.google.com/calendar/render?${params.toString()}`;
     }
 
-    function setNotice(message) {
+    function setNotice(message, kind = "warn") {
       const el = $("notice");
+      el.classList.toggle("success", kind === "success");
       if (!message) {
         el.hidden = true;
         el.textContent = "";
@@ -327,6 +632,9 @@
             </div>
             <div class="badges">${badges.join("")}</div>
           </div>
+          <div class="links">
+            <button type="button" class="btn small" data-edit-artist="${esc(artist.id)}">Edit mapping &amp; alerts</button>
+          </div>
         </div>`;
     }
 
@@ -336,6 +644,7 @@
       const today = israelToday();
       const list = $("list");
       $("timeFilter").hidden = state.tab !== "shows";
+      $("addArtistBtn").hidden = state.tab !== "artists";
 
       if (state.tab === "shows") {
         const items = state.events.filter((ev) => {
@@ -398,6 +707,155 @@
       render();
     }
 
+    let editingArtistId = null;
+
+    function refreshTokenUi() {
+      const stored = getStoredToken();
+      const input = $("fToken");
+      input.value = "";
+      if (stored) {
+        input.placeholder = "Saved token on this device (leave blank to keep)";
+        $("forgetTokenBtn").hidden = false;
+      } else {
+        input.placeholder = "github_pat_...";
+        $("forgetTokenBtn").hidden = true;
+      }
+      $("tokenDetails").open = !stored;
+    }
+
+    function showArtistFormError(message) {
+      const el = $("artistFormError");
+      if (!message) {
+        el.hidden = true;
+        el.textContent = "";
+        return;
+      }
+      el.hidden = false;
+      el.textContent = message;
+    }
+
+    function openArtistDialog(artist = null) {
+      editingArtistId = artist ? artist.id : null;
+      $("artistDialogTitle").textContent = artist ? `Edit ${artist.name_en}` : "Add artist";
+      $("artistIdHint").textContent = artist
+        ? `Artist ID: ${artist.id}`
+        : "A stable ID will be created from the English name.";
+      $("fNameEn").value = artist ? (artist.name_en || "") : "";
+      $("fNameHe").value = artist ? (artist.name_he || "") : "";
+      $("fIg").value = artist ? (artist.ig_handle || "") : "";
+      $("fSpotify").value = artist ? (artist.spotify_id || "") : "";
+      $("fAliases").value = artist && Array.isArray(artist.aliases) ? artist.aliases.join(", ") : "";
+      $("fAlert").value = artist && ALERT_LABELS[artist.alert_mode] ? artist.alert_mode : "instant";
+      showArtistFormError("");
+      refreshTokenUi();
+      const dialog = $("artistDialog");
+      if (!dialog.open) dialog.showModal();
+      $("fNameEn").focus();
+    }
+
+    $("artistForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showArtistFormError("");
+      const nameEn = $("fNameEn").value.trim();
+      const nameHe = $("fNameHe").value.trim();
+      const aliasesInput = $("fAliases").value;
+      const alertMode = ALERT_LABELS[$("fAlert").value] ? $("fAlert").value : "instant";
+      if (!nameEn) {
+        showArtistFormError("English name is required.");
+        $("fNameEn").focus();
+        return;
+      }
+      let igHandle = "";
+      let spotifyId = "";
+      try {
+        igHandle = parseInstagramHandle($("fIg").value);
+        spotifyId = parseSpotifyId($("fSpotify").value);
+      } catch (err) {
+        showArtistFormError(err.message);
+        return;
+      }
+      const typedToken = $("fToken").value.trim();
+      const token = typedToken || getStoredToken();
+      if (!token) {
+        showArtistFormError("Enter a GitHub token to save changes.");
+        $("tokenDetails").open = true;
+        $("fToken").focus();
+        return;
+      }
+
+      const saveBtn = $("saveArtistBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+      try {
+        const remoteArtists = await fetchRemoteArtists(token);
+        let updated;
+        if (editingArtistId) {
+          const index = remoteArtists.findIndex((a) => a.id === editingArtistId);
+          if (index === -1) {
+            throw new Error("This artist is no longer in data/artists.json. Reload the page and try again.");
+          }
+          const existing = { ...remoteArtists[index] };
+          existing.name_en = nameEn;
+          existing.name_he = nameHe;
+          existing.aliases = buildAliases(aliasesInput, nameEn, nameHe);
+          existing.spotify_id = spotifyId;
+          existing.ig_handle = igHandle;
+          existing.alert_mode = alertMode;
+          existing.needs_mapping = !(igHandle || spotifyId);
+          updated = remoteArtists.map((item, idx) => (idx === index ? existing : item));
+        } else {
+          const duplicate = remoteArtists.some(
+            (a) => String(a.name_en || "").trim().toLowerCase() === nameEn.toLowerCase()
+          );
+          if (duplicate) {
+            throw new Error("An artist with this English name already exists. Edit that artist instead.");
+          }
+          updated = [
+            ...remoteArtists,
+            {
+              id: uniqueArtistId(slugifyArtist(nameEn), remoteArtists),
+              name_en: nameEn,
+              name_he: nameHe,
+              aliases: buildAliases(aliasesInput, nameEn, nameHe),
+              spotify_id: spotifyId,
+              ig_handle: igHandle,
+              alert_mode: alertMode,
+              needs_mapping: !(igHandle || spotifyId)
+            }
+          ];
+        }
+        const message = `${editingArtistId ? "chore: update artist" : "chore: add artist"} ${nameEn}`;
+        const sha = await commitArtists(updated, token, message);
+        if (typedToken) storeToken(typedToken);
+        state.artists = updated;
+        render();
+        $("artistDialog").close();
+        setNotice(
+          `Saved "${nameEn}" to GitHub (${sha.slice(0, 7)}). The live site will update in about a minute.`,
+          "success"
+        );
+      } catch (err) {
+        showArtistFormError(githubErrorMessage(err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save to GitHub";
+      }
+    });
+
+    $("cancelArtistBtn").addEventListener("click", () => $("artistDialog").close());
+    $("forgetTokenBtn").addEventListener("click", () => {
+      forgetToken();
+      refreshTokenUi();
+      showArtistFormError("Saved token forgotten.");
+    });
+    $("addArtistBtn").addEventListener("click", () => openArtistDialog());
+    $("list").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-edit-artist]");
+      if (!button) return;
+      const artist = state.artists.find((item) => item.id === button.dataset.editArtist);
+      if (artist) openArtistDialog(artist);
+    });
+
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((other) => {
@@ -412,6 +870,7 @@
     });
     $("search").addEventListener("input", render);
     $("timeFilter").addEventListener("change", render);
+    $("repoLabel").textContent = `${REPO.owner}/${REPO.repo}`;
     load();
   </script>
 </body>
