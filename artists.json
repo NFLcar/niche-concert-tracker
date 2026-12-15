@@ -1,0 +1,423 @@
+[
+  {
+    "id": "ekev",
+    "name_en": "EKEV",
+    "name_he": "",
+    "aliases": [
+      "EKEV"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "dovid-rotberg",
+    "name_en": "Dovid Rotberg",
+    "name_he": "",
+    "aliases": [
+      "Dovid Rotberg"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "yosef-kugler",
+    "name_en": "Yosef Kugler",
+    "name_he": "",
+    "aliases": [
+      "Yosef Kugler"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "chaim-ghoori",
+    "name_en": "Chaim Ghoori",
+    "name_he": "",
+    "aliases": [
+      "Chaim Ghoori"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "nochi-krohn-band",
+    "name_en": "Nochi Krohn Band",
+    "name_he": "",
+    "aliases": [
+      "Nochi Krohn Band"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "ari-goldwag",
+    "name_en": "Ari Goldwag",
+    "name_he": "",
+    "aliases": [
+      "Ari Goldwag"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "sholom",
+    "name_en": "Sholom",
+    "name_he": "שלום",
+    "aliases": [
+      "Sholom"
+    ],
+    "spotify_id": "7rgzhxDSc1mPXhcX15DDdU",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "eli-dachs",
+    "name_en": "Eli Dachs",
+    "name_he": "",
+    "aliases": [
+      "Eli Dachs"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "yaakov-rosenblum",
+    "name_en": "Yaakov Rosenblum",
+    "name_he": "",
+    "aliases": [
+      "Yaakov Rosenblum"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "shaya-lexier",
+    "name_en": "Shaya Lexier",
+    "name_he": "",
+    "aliases": [
+      "Shaya Lexier"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "binyamin",
+    "name_en": "BINYAMIN",
+    "name_he": "",
+    "aliases": [
+      "BINYAMIN"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "zusha",
+    "name_en": "Zusha",
+    "name_he": "",
+    "aliases": [
+      "Zusha"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "yosef-gestetner",
+    "name_en": "Yosef Gestetner",
+    "name_he": "יוסף געשטעטנער",
+    "aliases": [
+      "Yosef Gestetner"
+    ],
+    "spotify_id": "",
+    "ig_handle": "yosefgestetner",
+    "alert_mode": "instant",
+    "needs_mapping": false
+  },
+  {
+    "id": "shlomo-zomick",
+    "name_en": "Shlomo Zomick",
+    "name_he": "",
+    "aliases": [
+      "Shlomo Zomick"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "moshe-auslander",
+    "name_en": "Moshe Auslander",
+    "name_he": "",
+    "aliases": [
+      "Moshe Auslander"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "tai",
+    "name_en": "TAI",
+    "name_he": "",
+    "aliases": [
+      "TAI"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "hidden-yidden",
+    "name_en": "Hidden Yidden",
+    "name_he": "",
+    "aliases": [
+      "Hidden Yidden"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "yechiel-schron",
+    "name_en": "Yechiel Schron",
+    "name_he": "",
+    "aliases": [
+      "Yechiel Schron"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "eitan-katz",
+    "name_en": "Eitan Katz",
+    "name_he": "",
+    "aliases": [
+      "Eitan Katz"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "gabe-bauman",
+    "name_en": "Gabe Bauman",
+    "name_he": "",
+    "aliases": [
+      "Gabe Bauman"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "aryeh-kunstler",
+    "name_en": "Aryeh Kunstler",
+    "name_he": "",
+    "aliases": [
+      "Aryeh Kunstler"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "oshi-bloom",
+    "name_en": "Oshi Bloom",
+    "name_he": "",
+    "aliases": [
+      "Oshi Bloom"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "seth-maza",
+    "name_en": "Seth Maza",
+    "name_he": "",
+    "aliases": [
+      "Seth Maza"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "daniel-watman",
+    "name_en": "Daniel Watman",
+    "name_he": "",
+    "aliases": [
+      "Daniel Watman"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "yaakov-gifter",
+    "name_en": "Yaakov Gifter",
+    "name_he": "",
+    "aliases": [
+      "Yaakov Gifter"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "israel-portnoy",
+    "name_en": "Israel Portnoy",
+    "name_he": "",
+    "aliases": [
+      "Israel Portnoy"
+    ],
+    "spotify_id": "",
+    "ig_handle": "israelportnoymusic",
+    "alert_mode": "instant",
+    "needs_mapping": false
+  },
+  {
+    "id": "eli-schwebel",
+    "name_en": "Eli Schwebel",
+    "name_he": "",
+    "aliases": [
+      "Eli Schwebel"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "aaron-razel",
+    "name_en": "Aaron Razel",
+    "name_he": "אהרן רזאל",
+    "aliases": [
+      "Aaron Razel"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "dani-kunstler",
+    "name_en": "Dani Kunstler",
+    "name_he": "",
+    "aliases": [
+      "Dani Kunstler"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "dovid-pearlman",
+    "name_en": "Dovid Pearlman",
+    "name_he": "",
+    "aliases": [
+      "Dovid Pearlman"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "yisroel-shaffren",
+    "name_en": "Yisroel Shaffren",
+    "name_he": "ישראל שפרן",
+    "aliases": [
+      "Yisroel Shaffren",
+      "Yisrael Shaffren"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "oli-assor",
+    "name_en": "Oli Assor",
+    "name_he": "",
+    "aliases": [
+      "Oli Assor"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "eitan-gedalya",
+    "name_en": "Eitan Gedalya",
+    "name_he": "",
+    "aliases": [
+      "Eitan Gedalya"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "mordy-weinstein",
+    "name_en": "Mordy Weinstein",
+    "name_he": "",
+    "aliases": [
+      "Mordy Weinstein"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  },
+  {
+    "id": "dj-kraz",
+    "name_en": "DJ Kraz",
+    "name_he": "",
+    "aliases": [
+      "DJ Kraz"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
+  }
+]

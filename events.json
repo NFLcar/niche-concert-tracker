@@ -1,0 +1,18 @@
+[
+  {
+    "id": "lightfest-2026-sholom",
+    "artist_id": "sholom",
+    "artist_name": "Sholom",
+    "title": "LightFest 2026 (Opening: Sholom & Nash Lopez)",
+    "date": "2026-12-05",
+    "time": "19:00",
+    "city": "Jerusalem",
+    "venue": "Hadarya, Talpiot",
+    "ticket_url": "https://tickchak.co.il/115912",
+    "source_type": "ticketing",
+    "source_url": "https://tickchak.co.il/115912",
+    "confidence": 0.95,
+    "discovered_at": "2026-12-11T08:00:00+02:00",
+    "notified": true
+  }
+]

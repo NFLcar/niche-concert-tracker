@@ -1,0 +1,24 @@
+[
+  {
+    "id": "yisroel-shaffren-gam-ki-eilech-2026",
+    "artist_id": "yisroel-shaffren",
+    "artist_name": "Yisroel Shaffren",
+    "title": "Gam Ki Eilech - גם כי אלך",
+    "release_type": "single",
+    "release_date": "2026-09-23",
+    "url": "https://www.youtube.com/watch?v=zMZDOFyg2bE",
+    "discovered_at": "2026-12-11T08:00:00+02:00",
+    "notified": true
+  },
+  {
+    "id": "yisroel-shaffren-always-got-you-2026",
+    "artist_id": "yisroel-shaffren",
+    "artist_name": "Yisroel Shaffren",
+    "title": "always got You",
+    "release_type": "single",
+    "release_date": "2026-06-01",
+    "url": "https://www.youtube.com/watch?v=r6OTo4RYKco",
+    "discovered_at": "2026-12-11T08:00:00+02:00",
+    "notified": true
+  }
+]

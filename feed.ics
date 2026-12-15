@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Niche Concert Tracker//IL//EN
+X-WR-CALNAME:Niche Concerts (Israel)
+BEGIN:VEVENT
+UID:lightfest-2026-sholom@niche-concert-tracker
+DTSTART;VALUE=DATE:20261205
+SUMMARY:Sholom: LightFest 2026 (Opening: Sholom & Nash Lopez)
+LOCATION:Hadarya, Talpiot, Jerusalem
+DESCRIPTION:https://tickchak.co.il/115912
+END:VEVENT
+END:VCALENDAR
