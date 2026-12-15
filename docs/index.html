@@ -8,14 +8,17 @@
     :root {
       --bg: #0f1115;
       --card: #181b22;
+      --card-hover: #1d212a;
       --border: #262b36;
       --text: #eef1f6;
       --muted: #9aa3b2;
       --accent: #4ade80;
       --accent-dim: rgba(74, 222, 128, 0.14);
       --warn: #fbbf24;
+      --warn-dim: rgba(251, 191, 36, 0.15);
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -34,6 +37,7 @@
       gap: 12px;
     }
     h1 { margin: 0; font-size: 1.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.82rem; margin-top: 2px; min-height: 1.2em; }
     .ics-btn {
       background: var(--accent-dim);
       color: var(--accent);
@@ -43,7 +47,9 @@
       text-decoration: none;
       font-size: 0.85rem;
       font-weight: 600;
+      white-space: nowrap;
     }
+    .ics-btn:hover { background: rgba(74, 222, 128, 0.22); }
     .container { max-width: 820px; margin: 0 auto; padding: 0 16px 48px; }
     .tabs {
       display: flex;
@@ -51,6 +57,7 @@
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
+      flex-wrap: wrap;
     }
     .tab {
       background: transparent;
@@ -62,10 +69,20 @@
       font-size: 0.92rem;
       font-weight: 600;
     }
+    .tab:hover { color: var(--text); }
     .tab.active {
       background: var(--card);
       color: var(--text);
       border-color: var(--border);
+    }
+    .notice {
+      background: var(--warn-dim);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: var(--warn);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
     }
     .controls {
       display: flex;
@@ -83,6 +100,10 @@
       flex: 1;
       min-width: 180px;
     }
+    input[type="search"]:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
     .grid { display: flex; flex-direction: column; gap: 12px; }
     .card {
       background: var(--card);
@@ -90,13 +111,16 @@
       border-radius: 12px;
       padding: 15px 16px;
     }
+    .card:hover { background: var(--card-hover); }
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
     }
-    .artist { font-weight: 700; font-size: 1.05rem; }
+    .artist { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .meta { color: var(--muted); font-size: 0.88rem; margin-top: 4px; overflow-wrap: anywhere; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .badge {
       font-size: 0.75rem;
       padding: 3px 8px;
@@ -105,128 +129,289 @@
       color: var(--accent);
       white-space: nowrap;
     }
-    .badge.warn { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
-    .meta { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .badge.warn { background: var(--warn-dim); color: var(--warn); }
     .links { margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
-    .links a { color: var(--accent); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+    .links a, .meta a { color: var(--accent); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+    .links a:hover, .meta a:hover { text-decoration: underline; }
     .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+    @media (max-width: 520px) {
+      .card-top { flex-direction: column; }
+      .badges { justify-content: flex-start; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>Niche Concert Tracker</h1>
+    <div>
+      <h1>Niche Concert Tracker</h1>
+      <div class="subtitle" id="summary">Loading&hellip;</div>
+    </div>
     <a class="ics-btn" href="feed.ics">Subscribe Calendar (.ics)</a>
   </header>
 
   <div class="container">
-    <div class="tabs">
-      <button class="tab active" data-tab="shows">Upcoming Shows</button>
-      <button class="tab" data-tab="releases">New Songs</button>
-      <button class="tab" data-tab="artists">Artists &amp; Alerts</button>
+    <div class="tabs" role="tablist" aria-label="Tracker sections">
+      <button type="button" class="tab active" data-tab="shows" role="tab" aria-selected="true">Upcoming Shows</button>
+      <button type="button" class="tab" data-tab="releases" role="tab" aria-selected="false">New Songs</button>
+      <button type="button" class="tab" data-tab="artists" role="tab" aria-selected="false">Artists &amp; Alerts</button>
     </div>
 
+    <div id="notice" class="notice" role="status" hidden></div>
+
     <div class="controls">
-      <input id="search" type="search" placeholder="Filter by artist, city, venue, or title..." />
-      <select id="timeFilter">
+      <input id="search" type="search" aria-label="Filter by artist, city, venue, or title" placeholder="Filter by artist, city, venue, or title..." />
+      <select id="timeFilter" aria-label="Date filter">
         <option value="upcoming">Upcoming only</option>
         <option value="all">All dates</option>
       </select>
     </div>
 
-    <div id="list" class="grid"></div>
+    <div id="list" class="grid" role="tabpanel"></div>
   </div>
 
   <script>
-    let state = { tab: "shows", events: [], releases: [], artists: [] };
+    const state = { tab: "shows", events: [], releases: [], artists: [], loaded: false };
+    const ALERT_LABELS = { instant: "Instant alerts", digest: "Weekly digest", muted: "Muted" };
+    const SOURCE_LABELS = { instagram: "Instagram", ticketing: "Ticketing" };
 
-    async function load() {
-      const [ev, rel, art] = await Promise.all([
-        fetch("data/events.json").then(r => r.json()).catch(() => []),
-        fetch("data/releases.json").then(r => r.json()).catch(() => []),
-        fetch("data/artists.json").then(r => r.json()).catch(() => []),
-      ]);
-      state.events = ev;
-      state.releases = rel;
-      state.artists = art;
-      render();
+    const $ = (id) => document.getElementById(id);
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
     }
 
-    function render() {
-      const q = document.getElementById("search").value.toLowerCase().trim();
-      const timeMode = document.getElementById("timeFilter").value;
-      const today = new Date().toISOString().slice(0, 10);
-      const list = document.getElementById("list");
-      document.getElementById("timeFilter").style.display = state.tab === "shows" ? "block" : "none";
+    function safeUrl(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      try {
+        const url = new URL(raw, window.location.href);
+        if (url.protocol === "http:" || url.protocol === "https:") return url.href;
+      } catch (err) { /* ignore invalid URLs */ }
+      return "";
+    }
 
-      if (state.tab === "shows") {
-        const items = state.events.filter(e => {
-          if (timeMode === "upcoming" && e.date && e.date < today) return false;
-          const hay = `${e.artist_name} ${e.title} ${e.city} ${e.venue}`.toLowerCase();
-          return !q || hay.includes(q);
-        });
-        list.innerHTML = items.length ? items.map(e => `
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <div class="artist">${e.artist_name} — ${e.title}</div>
-                <div class="meta">${e.date || "Date TBA"}${e.time ? " · " + e.time : ""} · ${e.venue || "Venue TBA"}, ${e.city || "Israel"}</div>
-              </div>
-              <span class="badge">${e.source_type}</span>
-            </div>
-            <div class="links">
-              ${e.ticket_url ? `<a href="${e.ticket_url}" target="_blank" rel="noopener">Tickets / Details</a>` : ""}
-              ${e.source_url && e.source_url !== e.ticket_url ? `<a href="${e.source_url}" target="_blank" rel="noopener">Source Post</a>` : ""}
-            </div>
-          </div>
-        `).join("") : `<div class="empty">No matching shows found.</div>`;
-      } else if (state.tab === "releases") {
-        const items = state.releases.filter(r => {
-          const hay = `${r.artist_name} ${r.title}`.toLowerCase();
-          return !q || hay.includes(q);
-        });
-        list.innerHTML = items.length ? items.map(r => `
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <div class="artist">${r.artist_name} — ${r.title}</div>
-                <div class="meta">${r.release_type} · Released ${r.release_date || "Recently"}</div>
-              </div>
-              <span class="badge">Music</span>
-            </div>
-            <div class="links">
-              ${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">Listen</a>` : ""}
-            </div>
-          </div>
-        `).join("") : `<div class="empty">No releases tracked yet.</div>`;
-      } else {
-        const items = state.artists.filter(a => {
-          const hay = `${a.name_en} ${a.name_he || ""} ${a.ig_handle || ""}`.toLowerCase();
-          return !q || hay.includes(q);
-        });
-        list.innerHTML = items.length ? items.map(a => `
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <div class="artist">${a.name_en}${a.name_he ? " (" + a.name_he + ")" : ""}</div>
-                <div class="meta">IG: ${a.ig_handle ? "@" + a.ig_handle.replace(/^@/, "") : "Not mapped"} · Spotify: ${a.spotify_id || "Not mapped"}</div>
-              </div>
-              <span class="badge ${a.needs_mapping ? "warn" : ""}">${a.alert_mode}</span>
-            </div>
-          </div>
-        `).join("") : `<div class="empty">No artists match that filter.</div>`;
+    function israelToday() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(new Date());
+        const map = {};
+        for (const part of parts) {
+          if (part.type !== "literal") map[part.type] = part.value;
+        }
+        return `${map.year}-${map.month}-${map.day}`;
+      } catch (err) {
+        return new Date().toISOString().slice(0, 10);
       }
     }
 
-    document.querySelectorAll(".tab").forEach(btn => {
+    function fmtDate(iso) {
+      if (!iso) return "Date TBA";
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+      if (!match) return String(iso);
+      const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+      try {
+        return new Intl.DateTimeFormat(undefined, {
+          weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
+        }).format(date);
+      } catch (err) {
+        return String(iso);
+      }
+    }
+
+    function gcalUrl(ev) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ev.date || ""));
+      if (!match) return "";
+      const start = `${match[1]}${match[2]}${match[3]}`;
+      const endDate = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1));
+      const end = [
+        endDate.getUTCFullYear(),
+        String(endDate.getUTCMonth() + 1).padStart(2, "0"),
+        String(endDate.getUTCDate()).padStart(2, "0")
+      ].join("");
+      const text = `${ev.artist_name || ""} — ${ev.title || ""}`;
+      const details = [
+        ev.time ? `Time: ${ev.time}` : "",
+        ev.ticket_url || ev.source_url || ""
+      ].filter(Boolean).join("\n");
+      const location = [ev.venue, ev.city].filter(Boolean).join(", ");
+      const params = new URLSearchParams({
+        action: "TEMPLATE", text, dates: `${start}/${end}`, details, location
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function setNotice(message) {
+      const el = $("notice");
+      if (!message) {
+        el.hidden = true;
+        el.textContent = "";
+        return;
+      }
+      el.hidden = false;
+      el.textContent = message;
+    }
+
+    async function loadJson(url) {
+      const resp = await fetch(url, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`${url} (HTTP ${resp.status})`);
+      return resp.json();
+    }
+
+    function linkHtml(url, label) {
+      const safe = safeUrl(url);
+      if (!safe) return "";
+      return `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+    }
+
+    function showCard(ev) {
+      const ticketUrl = safeUrl(ev.ticket_url);
+      const sourceUrl = safeUrl(ev.source_url);
+      const links = [];
+      if (ticketUrl) links.push(linkHtml(ticketUrl, "Tickets / Details"));
+      if (sourceUrl && sourceUrl !== ticketUrl) links.push(linkHtml(sourceUrl, "Source Post"));
+      const gcal = gcalUrl(ev);
+      if (gcal) links.push(linkHtml(gcal, "Add to Google Calendar"));
+
+      const sourceLabel = SOURCE_LABELS[ev.source_type] || ev.source_type || "Show";
+      const when = [fmtDate(ev.date), ev.time].filter(Boolean).join(" · ");
+      const where = `${ev.venue || "Venue TBA"}, ${ev.city || "Israel"}`;
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="artist">${esc(ev.artist_name)} — ${esc(ev.title)}</div>
+              <div class="meta">${esc(when)} · ${esc(where)}</div>
+            </div>
+            <div class="badges"><span class="badge">${esc(sourceLabel)}</span></div>
+          </div>
+          <div class="links">${links.join("")}</div>
+        </div>`;
+    }
+
+    function releaseCard(rel) {
+      const releaseDate = rel.release_date ? fmtDate(rel.release_date) : "Recently";
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="artist">${esc(rel.artist_name)} — ${esc(rel.title)}</div>
+              <div class="meta">${esc(rel.release_type || "release")} · Released ${esc(releaseDate)}</div>
+            </div>
+            <div class="badges"><span class="badge">Music</span></div>
+          </div>
+          <div class="links">${linkHtml(rel.url, "Listen")}</div>
+        </div>`;
+    }
+
+    function artistCard(artist) {
+      const handle = String(artist.ig_handle || "").replace(/^@/, "").trim();
+      const ig = handle
+        ? linkHtml(`https://www.instagram.com/${encodeURIComponent(handle)}/`, `@${handle}`)
+        : "Not mapped";
+      const spotify = artist.spotify_id
+        ? linkHtml(`https://open.spotify.com/artist/${encodeURIComponent(artist.spotify_id)}`, "Spotify")
+        : "Not mapped";
+      const mode = artist.alert_mode || "instant";
+      const badges = [`<span class="badge">${esc(ALERT_LABELS[mode] || mode)}</span>`];
+      if (artist.needs_mapping) badges.unshift(`<span class="badge warn">Needs mapping</span>`);
+      const hebrew = artist.name_he ? ` (${esc(artist.name_he)})` : "";
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="artist">${esc(artist.name_en)}${hebrew}</div>
+              <div class="meta">IG: ${ig} · Spotify: ${spotify}</div>
+            </div>
+            <div class="badges">${badges.join("")}</div>
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      const q = $("search").value.toLowerCase().trim();
+      const timeMode = $("timeFilter").value;
+      const today = israelToday();
+      const list = $("list");
+      $("timeFilter").hidden = state.tab !== "shows";
+
+      if (state.tab === "shows") {
+        const items = state.events.filter((ev) => {
+          if (timeMode === "upcoming" && ev.date && ev.date < today) return false;
+          const hay = `${ev.artist_name} ${ev.title} ${ev.city} ${ev.venue}`.toLowerCase();
+          return !q || hay.includes(q);
+        });
+        const hasUpcoming = state.events.some((ev) => !ev.date || ev.date >= today);
+        let emptyMessage = "No matching shows found.";
+        if (!state.events.length) emptyMessage = "No shows tracked yet.";
+        else if (timeMode === "upcoming" && !hasUpcoming) emptyMessage = "No upcoming shows found.";
+        list.innerHTML = items.length
+          ? items.map(showCard).join("")
+          : `<div class="empty">${emptyMessage}</div>`;
+      } else if (state.tab === "releases") {
+        const items = state.releases.filter((rel) => {
+          const hay = `${rel.artist_name} ${rel.title}`.toLowerCase();
+          return !q || hay.includes(q);
+        });
+        list.innerHTML = items.length
+          ? items.map(releaseCard).join("")
+          : `<div class="empty">${state.releases.length ? "No matching releases found." : "No releases tracked yet."}</div>`;
+      } else {
+        const items = state.artists.filter((artist) => {
+          const hay = `${artist.name_en} ${artist.name_he || ""} ${artist.ig_handle || ""}`.toLowerCase();
+          return !q || hay.includes(q);
+        });
+        list.innerHTML = items.length
+          ? items.map(artistCard).join("")
+          : `<div class="empty">${state.artists.length ? "No artists match that filter." : "No artists tracked yet."}</div>`;
+      }
+
+      const upcoming = state.events.filter((ev) => !ev.date || ev.date >= today).length;
+      $("summary").textContent = state.loaded
+        ? `${upcoming} upcoming show${upcoming === 1 ? "" : "s"} · ${state.releases.length} release${state.releases.length === 1 ? "" : "s"} · ${state.artists.length} artist${state.artists.length === 1 ? "" : "s"}`
+        : "Loading…";
+    }
+
+    async function load() {
+      const [eventsRes, releasesRes, artistsRes] = await Promise.allSettled([
+        loadJson("data/events.json"),
+        loadJson("data/releases.json"),
+        loadJson("data/artists.json")
+      ]);
+      const failed = [];
+      const pick = (result, label) => {
+        if (result.status === "fulfilled" && Array.isArray(result.value)) return result.value;
+        failed.push(label);
+        return [];
+      };
+      state.events = pick(eventsRes, "shows");
+      state.releases = pick(releasesRes, "releases");
+      state.artists = pick(artistsRes, "artists");
+      state.events.sort((a, b) => String(a.date || "9999-99-99").localeCompare(String(b.date || "9999-99-99")));
+      state.releases.sort((a, b) => String(b.release_date || "").localeCompare(String(a.release_date || "")));
+      state.loaded = true;
+      if (failed.length) {
+        setNotice(`Some data could not be loaded: ${failed.join(", ")}.`);
+      }
+      render();
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach((other) => {
+          other.classList.remove("active");
+          other.setAttribute("aria-selected", "false");
+        });
         btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
         state.tab = btn.dataset.tab;
         render();
       });
     });
-    document.getElementById("search").addEventListener("input", render);
-    document.getElementById("timeFilter").addEventListener("change", render);
+    $("search").addEventListener("input", render);
+    $("timeFilter").addEventListener("change", render);
     load();
   </script>
 </body>

@@ -4,6 +4,13 @@ import os
 import requests
 
 
+def is_whatsapp_configured() -> bool:
+    return all(
+        os.getenv(name, "").strip()
+        for name in ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_TO")
+    )
+
+
 def send_whatsapp_message(text: str) -> bool:
     token = os.getenv("WHATSAPP_TOKEN", "").strip()
     phone_id = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "").strip()

@@ -7,8 +7,10 @@ import re
 from pathlib import Path
 import requests
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
 ARTISTS_PATH = DATA_DIR / "artists.json"
+DOCS_ARTISTS_PATH = ROOT / "docs" / "data" / "artists.json"
 
 
 def get_spotify_access_token() -> str:
@@ -58,15 +60,15 @@ def slugify(name: str) -> str:
 
 
 def sync() -> None:
+    if not os.getenv("SPOTIFY_REFRESH_TOKEN", "").strip():
+        print("[Spotify] No SPOTIFY_REFRESH_TOKEN set; skipping followed-artists sync.")
+        return
+
     artists = json.loads(ARTISTS_PATH.read_text(encoding="utf-8"))
     by_spotify_id = {a["spotify_id"]: a for a in artists if a.get("spotify_id")}
     by_name = {a["name_en"].lower(): a for a in artists}
 
     token = get_spotify_access_token()
-    if not os.getenv("SPOTIFY_REFRESH_TOKEN", "").strip():
-        print("[Spotify] No SPOTIFY_REFRESH_TOKEN set; skipping followed-artists sync.")
-        return
-
     followed = fetch_followed_artists(token)
     added = 0
     for item in followed:
@@ -92,9 +94,10 @@ def sync() -> None:
         )
         added += 1
 
-    ARTISTS_PATH.write_text(
-        json.dumps(artists, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    payload = json.dumps(artists, indent=2, ensure_ascii=False) + "\n"
+    for path in (ARTISTS_PATH, DOCS_ARTISTS_PATH):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(payload, encoding="utf-8", newline="\n")
     print(f"[Spotify] Sync complete. Added {added} new artists.")
 
 

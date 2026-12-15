@@ -39,7 +39,11 @@ def import_csv(csv_path: Path) -> None:
                 })
                 added += 1
 
-    ARTISTS_PATH.write_text(json.dumps(artists, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    ARTISTS_PATH.write_text(
+        json.dumps(artists, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(f"[Exportify] Imported {added} new artists (total: {len(artists)}).")
 
 
