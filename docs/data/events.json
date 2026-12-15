@@ -16,22 +16,6 @@
     "notified": true
   },
   {
-    "id": "cfed03ede7fd5fdd",
-    "artist_id": "sholom",
-    "artist_name": "Sholom",
-    "title": "שלום חנוך",
-    "date": "2026-12-24",
-    "time": "21:00",
-    "city": "באר שבע",
-    "venue": "המשכן לאמנויות הבמה באר שבע",
-    "ticket_url": "https://live.tickchak.co.il/shows/event/erLEMkBoL",
-    "source_type": "ticketing",
-    "source_url": "https://live.tickchak.co.il/shalom-hanoch",
-    "confidence": 0.95,
-    "discovered_at": "2026-12-15T22:00:16.163796+00:00",
-    "notified": true
-  },
-  {
     "id": "b925600ccfdd373b",
     "artist_id": "shmuel",
     "artist_name": "Shmuel",
