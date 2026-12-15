@@ -1,5 +1,37 @@
 [
   {
+    "id": "7d72d5669d6df14e",
+    "artist_id": "tai",
+    "artist_name": "TAI",
+    "title": "Tai Rona UNrestrained - All NIGHT LONG",
+    "date": "2024-10-04",
+    "time": "23:00",
+    "city": "",
+    "venue": "STUDIO 108",
+    "ticket_url": "https://www.google.com/goto?url=CAESZwHEIkXXhy3p4cDDGbewIc2DTv0yVxtGCzWlwG4jL0WU_vMbHn0LV6qyeZlUCciXw1xRWLbqjr0-R-BnEJUawFceg4D9h9l8yXJozE28lEr2ieKNmIg4jbMOF4Zx8NTbAlTWmAVXQa4&gsessionid=TU_iFy7C-YKuplKbGu0rQPIY2hiwCBVMhsLGGBbmQdfjUW08V7M5ng",
+    "source_type": "ticketing",
+    "source_url": "https://www.google.com/goto?url=CAESZwHEIkXXhy3p4cDDGbewIc2DTv0yVxtGCzWlwG4jL0WU_vMbHn0LV6qyeZlUCciXw1xRWLbqjr0-R-BnEJUawFceg4D9h9l8yXJozE28lEr2ieKNmIg4jbMOF4Zx8NTbAlTWmAVXQa4&gsessionid=TU_iFy7C-YKuplKbGu0rQPIY2hiwCBVMhsLGGBbmQdfjUW08V7M5ng",
+    "confidence": 0.85,
+    "discovered_at": "2026-12-15T21:33:23.785281+00:00",
+    "notified": true
+  },
+  {
+    "id": "70fe1af13f19d116",
+    "artist_id": "eitan-katz",
+    "artist_name": "Eitan Katz",
+    "title": "Eitan Katz Live in Concert",
+    "date": "2025-09-06",
+    "time": "21:15",
+    "city": "Jerusalem",
+    "venue": "International Convention Center",
+    "ticket_url": "https://www.google.com/goto?url=CAESYwHEIkXX6CbbuqcKi2Z0WzS46Z1jsTzTf8BoRWVX8ffzP5rXUF0jhbYVEaK-rv14IsNwV5EkFu6tnswaXUMXnAqY7aLvalvVwW7tR5rCaX4YFAp7ETmSjC7mtQByjWQnsc3Z4g&gsessionid=8ZjD6UccHS0UUtTZx3VSvFP-49-O72BV2jsZWsYJtanBum1PmWb30w",
+    "source_type": "ticketing",
+    "source_url": "https://www.google.com/goto?url=CAESYwHEIkXX6CbbuqcKi2Z0WzS46Z1jsTzTf8BoRWVX8ffzP5rXUF0jhbYVEaK-rv14IsNwV5EkFu6tnswaXUMXnAqY7aLvalvVwW7tR5rCaX4YFAp7ETmSjC7mtQByjWQnsc3Z4g&gsessionid=8ZjD6UccHS0UUtTZx3VSvFP-49-O72BV2jsZWsYJtanBum1PmWb30w",
+    "confidence": 0.95,
+    "discovered_at": "2026-12-15T21:33:23.785319+00:00",
+    "notified": true
+  },
+  {
     "id": "lightfest-2026-sholom",
     "artist_id": "sholom",
     "artist_name": "Sholom",
@@ -13,6 +45,38 @@
     "source_url": "https://tickchak.co.il/115912",
     "confidence": 0.95,
     "discovered_at": "2026-12-11T08:00:00+02:00",
+    "notified": true
+  },
+  {
+    "id": "42aed32a248c2b0c",
+    "artist_id": "eitan-katz",
+    "artist_name": "Eitan Katz",
+    "title": "Eitan Katz in Beit Shemesh - Shabbos Shirah Concert",
+    "date": "",
+    "time": "",
+    "city": "Beit Shemesh",
+    "venue": "",
+    "ticket_url": "https://www.google.com/goto?url=CAESXwHEIkXXl0700mnxI-YeRip5HZA0_AcsIamLHV33lpuHU5LyQnqLcizql0xgzQjo30FGXyRcR4qhWadflM4pYdYyAIWDWNLUNc67ALUe89UF4OSWTqqLlGIAHUxFslxT&gsessionid=8ZjD6UccHS0UUtTZx3VSvFP-49-O72BV2jsZWsYJtanBum1PmWb30w",
+    "source_type": "ticketing",
+    "source_url": "https://www.google.com/goto?url=CAESXwHEIkXXl0700mnxI-YeRip5HZA0_AcsIamLHV33lpuHU5LyQnqLcizql0xgzQjo30FGXyRcR4qhWadflM4pYdYyAIWDWNLUNc67ALUe89UF4OSWTqqLlGIAHUxFslxT&gsessionid=8ZjD6UccHS0UUtTZx3VSvFP-49-O72BV2jsZWsYJtanBum1PmWb30w",
+    "confidence": 0.85,
+    "discovered_at": "2026-12-15T21:33:23.785311+00:00",
+    "notified": true
+  },
+  {
+    "id": "bcea7da6339c2e31",
+    "artist_id": "israel-portnoy",
+    "artist_name": "Israel Portnoy",
+    "title": "Nishmafest 2026 - פסטיבל הנשמה",
+    "date": "",
+    "time": "",
+    "city": "Bet Shemesh",
+    "venue": "Ramat Beit Shemesh",
+    "ticket_url": "https://www.google.com/goto?url=CAESYAHEIkXXT-Y5NNOXFChDaZcxXogvsOHs22QL33oJ9qzmZ8JufD6R_ki3H4l-blhjU9xKpVTNgAYgXLtBgVYjzQU5t6Dsh1hkJqazfD6adfpjwW28-n37-ddciEXoHfdGUA&gsessionid=zKEhPD1afoWqY5CMi6gaNJ1uC_JHL8ld-Evg0buehOTuX7EiFaE-5g",
+    "source_type": "ticketing",
+    "source_url": "https://www.google.com/goto?url=CAESYAHEIkXXT-Y5NNOXFChDaZcxXogvsOHs22QL33oJ9qzmZ8JufD6R_ki3H4l-blhjU9xKpVTNgAYgXLtBgVYjzQU5t6Dsh1hkJqazfD6adfpjwW28-n37-ddciEXoHfdGUA&gsessionid=zKEhPD1afoWqY5CMi6gaNJ1uC_JHL8ld-Evg0buehOTuX7EiFaE-5g",
+    "confidence": 0.85,
+    "discovered_at": "2026-12-15T21:33:23.785325+00:00",
     "notified": true
   }
 ]

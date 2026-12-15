@@ -3,6 +3,20 @@ VERSION:2.0
 PRODID:-//Niche Concert Tracker//IL//EN
 X-WR-CALNAME:Niche Concerts (Israel)
 BEGIN:VEVENT
+UID:7d72d5669d6df14e@niche-concert-tracker
+DTSTART;VALUE=DATE:20241004
+SUMMARY:TAI: Tai Rona UNrestrained - All NIGHT LONG
+LOCATION:STUDIO 108
+DESCRIPTION:https://www.google.com/goto?url=CAESZwHEIkXXhy3p4cDDGbewIc2DTv0yVxtGCzWlwG4jL0WU_vMbHn0LV6qyeZlUCciXw1xRWLbqjr0-R-BnEJUawFceg4D9h9l8yXJozE28lEr2ieKNmIg4jbMOF4Zx8NTbAlTWmAVXQa4&gsessionid=TU_iFy7C-YKuplKbGu0rQPIY2hiwCBVMhsLGGBbmQdfjUW08V7M5ng
+END:VEVENT
+BEGIN:VEVENT
+UID:70fe1af13f19d116@niche-concert-tracker
+DTSTART;VALUE=DATE:20250906
+SUMMARY:Eitan Katz: Eitan Katz Live in Concert
+LOCATION:International Convention Center, Jerusalem
+DESCRIPTION:https://www.google.com/goto?url=CAESYwHEIkXX6CbbuqcKi2Z0WzS46Z1jsTzTf8BoRWVX8ffzP5rXUF0jhbYVEaK-rv14IsNwV5EkFu6tnswaXUMXnAqY7aLvalvVwW7tR5rCaX4YFAp7ETmSjC7mtQByjWQnsc3Z4g&gsessionid=8ZjD6UccHS0UUtTZx3VSvFP-49-O72BV2jsZWsYJtanBum1PmWb30w
+END:VEVENT
+BEGIN:VEVENT
 UID:lightfest-2026-sholom@niche-concert-tracker
 DTSTART;VALUE=DATE:20261205
 SUMMARY:Sholom: LightFest 2026 (Opening: Sholom & Nash Lopez)
