@@ -1,1 +1,66 @@
-[]
+[
+  {
+    "id": "d8e51313a5d0f506",
+    "artist_id": "dovid-rotberg",
+    "artist_name": "Dovid Rotberg",
+    "title": "Gelf Live at The Terminal with Dovid Rotberg",
+    "date": "2026-12-23",
+    "time": "20:30",
+    "city": "ירושלים",
+    "venue": "התחנה הראשונה",
+    "ticket_url": "https://www.makore.co.il/browse/venue/%D7%94%D7%AA%D7%90%D7%A0%D7%94-%D7%94%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94",
+    "source_type": "ticketing",
+    "source_url": "https://www.makore.co.il/browse/venue/%D7%94%D7%AA%D7%97%D7%A0%D7%94-%D7%94%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94",
+    "confidence": 0.95,
+    "discovered_at": "2026-12-15T22:00:16.163767+00:00",
+    "notified": true
+  },
+  {
+    "id": "cfed03ede7fd5fdd",
+    "artist_id": "sholom",
+    "artist_name": "Sholom",
+    "title": "שלום חנוך",
+    "date": "2026-12-24",
+    "time": "21:00",
+    "city": "באר שבע",
+    "venue": "המשכן לאמנויות הבמה באר שבע",
+    "ticket_url": "https://live.tickchak.co.il/shows/event/erLEMkBoL",
+    "source_type": "ticketing",
+    "source_url": "https://live.tickchak.co.il/shalom-hanoch",
+    "confidence": 0.95,
+    "discovered_at": "2026-12-15T22:00:16.163796+00:00",
+    "notified": true
+  },
+  {
+    "id": "b925600ccfdd373b",
+    "artist_id": "shmuel",
+    "artist_name": "Shmuel",
+    "title": "שמואל בזאפה ירושלים",
+    "date": "2027-01-12",
+    "time": "21:30",
+    "city": "ירושלים",
+    "venue": "זאפה ירושלים",
+    "ticket_url": "https://live.tickchak.co.il/shows/event/eWxakeaDn",
+    "source_type": "ticketing",
+    "source_url": "https://live.tickchak.co.il/shmuel",
+    "confidence": 0.95,
+    "discovered_at": "2026-12-15T22:00:16.163811+00:00",
+    "notified": true
+  },
+  {
+    "id": "aa43650b5424402c",
+    "artist_id": "israel-portnoy",
+    "artist_name": "Israel Portnoy",
+    "title": "Israel Portnoy - בהופעה אינטימית בירושלים",
+    "date": "",
+    "time": "",
+    "city": "ירושלים",
+    "venue": "",
+    "ticket_url": "https://www.eventer.co.il/pzgsf",
+    "source_type": "ticketing",
+    "source_url": "https://www.eventer.co.il/pzgsf",
+    "confidence": 0.8,
+    "discovered_at": "2026-12-15T22:00:16.163805+00:00",
+    "notified": true
+  }
+]

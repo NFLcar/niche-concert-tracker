@@ -4,4 +4,35 @@ PRODID:-//Niche Concert Tracker//IL//EN
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Niche Concerts (Israel)
 X-WR-TIMEZONE:Asia/Jerusalem
+BEGIN:VEVENT
+UID:d8e51313a5d0f506@niche-concert-tracker
+DTSTAMP:20261215T220016Z
+DTSTART;VALUE=DATE:20261223
+SUMMARY:Dovid Rotberg: Gelf Live at The Terminal with Dovid Rotberg
+LOCATION:התחנה הראשונה\, ירושלים
+URL:https://www.makore.co.il/browse/venue/%D7%94%D7%AA%D7%90%D7%A0%D7%94-%D
+ 7%94%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94
+DESCRIPTION:Time: 20:30 — https://www.makore.co.il/browse/venue/%D7%94%D7
+ %AA%D7%90%D7%A0%D7%94-%D7%94%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94
+END:VEVENT
+BEGIN:VEVENT
+UID:cfed03ede7fd5fdd@niche-concert-tracker
+DTSTAMP:20261215T220016Z
+DTSTART;VALUE=DATE:20261224
+SUMMARY:Sholom: שלום חנוך
+LOCATION:המשכן לאמנויות הבמה באר שבע\, באר שבע
+URL:https://live.tickchak.co.il/shows/event/erLEMkBoL
+DESCRIPTION:Time: 21:00 — https://live.tickchak.co.il/shows/event/erLEMkB
+ oL
+END:VEVENT
+BEGIN:VEVENT
+UID:b925600ccfdd373b@niche-concert-tracker
+DTSTAMP:20261215T220016Z
+DTSTART;VALUE=DATE:20270112
+SUMMARY:Shmuel: שמואל בזאפה ירושלים
+LOCATION:זאפה ירושלים\, ירושלים
+URL:https://live.tickchak.co.il/shows/event/eWxakeaDn
+DESCRIPTION:Time: 21:30 — https://live.tickchak.co.il/shows/event/eWxakea
+ Dn
+END:VEVENT
 END:VCALENDAR
