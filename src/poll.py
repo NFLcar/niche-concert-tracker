@@ -84,50 +84,28 @@ def poll_spotify_releases(artists: list[dict], releases: list[dict]) -> list[dic
 
 
 def poll_instagram(artists: list[dict], state: dict, today_iso: str) -> list[dict]:
-    try:
-        import instaloader
-    except ImportError:
-        print("[IG] instaloader not installed; skipping.")
+    if not (os.getenv("SERPER_API_KEY") or os.getenv("BRAVE_API_KEY")):
         return []
-
-    loader = instaloader.Instaloader(
-        download_pictures=False,
-        download_videos=False,
-        download_video_thumbnails=False,
-        save_metadata=False,
-        quiet=True,
-    )
-    seen = set(state.get("seen_ig_shortcodes", []))
+    seen_urls = set(state.get("seen_urls", []))
     found_events = []
-
     for artist in artists:
         handle = artist.get("ig_handle", "").lstrip("@").strip()
-        if not handle:
-            continue
-        try:
-            profile = instaloader.Profile.from_username(loader.context, handle)
-            for idx, post in enumerate(profile.get_posts()):
-                if idx >= 5:
-                    break
-                if post.shortcode in seen:
-                    continue
-                seen.add(post.shortcode)
-                post_url = f"https://www.instagram.com/p/{post.shortcode}/"
-                extracted = extract_concert_from_content(
-                    artist_name=artist["name_en"],
-                    text=post.caption or "",
-                    source_url=post_url,
-                    image_url=post.url,
-                    today_iso=today_iso,
-                )
-                if extracted:
-                    found_events.append((artist, extracted, "instagram", post_url))
-            time.sleep(2)
-        except Exception as exc:
-            print(f"[IG WARN] @{handle}: {exc}")
-            time.sleep(3)
-
-    state["seen_ig_shortcodes"] = list(seen)[-1000:]
+        q = f'site:instagram.com "{handle or artist["name_en"]}" (הופעה OR כרטיסים OR concert OR tickets OR live)'
+        for hit in search_web(q):
+            url = hit.get("url", "")
+            if not url or url in seen_urls:
+                continue
+            seen_urls.add(url)
+            text = f"{hit.get('title', '')}\n{hit.get('snippet', '')}"
+            extracted = extract_concert_from_content(
+                artist_name=artist["name_en"],
+                text=text,
+                source_url=url,
+                today_iso=today_iso,
+            )
+            if extracted:
+                found_events.append((artist, extracted, "instagram", url))
+    state["seen_urls"] = list(seen_urls)[-2000:]
     return found_events
 
 
