@@ -1,0 +1,24 @@
+name: Spotify refresh token
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'Authorization code from Spotify'
+        required: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: pip install requests
+      - run: |
+          export SPOTIFY_CLIENT_ID="${{ secrets.SPOTIFY_CLIENT_ID }}"
+          export SPOTIFY_CLIENT_SECRET="${{ secrets.SPOTIFY_CLIENT_SECRET }}"
+          export SPOTIFY_AUTH_CODE="${{ inputs.code }}"
+          export SPOTIFY_REDIRECT_URI="https://nflcar.github.io/callback"
+          python src/get_spotify_refresh.py
