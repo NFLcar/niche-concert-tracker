@@ -7,7 +7,7 @@
       "EKEV",
       "עקב"
     ],
-    "spotify_id": "",
+    "spotify_id": "5xVi3qDCQZgPRvDUMJOc1Y",
     "ig_handle": "gavriel_ekev",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -19,7 +19,7 @@
     "aliases": [
       "Dovid Rotberg"
     ],
-    "spotify_id": "",
+    "spotify_id": "6jps1Udv7OBNRWv8wS8EaR",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -31,7 +31,7 @@
     "aliases": [
       "Yosef Kugler"
     ],
-    "spotify_id": "",
+    "spotify_id": "6jFvQ0xECYaq7m8i2ffKnD",
     "ig_handle": "yosefkuglermusic",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -43,7 +43,7 @@
     "aliases": [
       "Chaim Ghoori"
     ],
-    "spotify_id": "",
+    "spotify_id": "4sNHVozYrrv9jadu7PWgI8",
     "ig_handle": "chaimghoori",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -67,7 +67,7 @@
     "aliases": [
       "Ari Goldwag"
     ],
-    "spotify_id": "",
+    "spotify_id": "0c2Jcp6eQW5gsaPdrsI6uP",
     "ig_handle": "arigoldwag",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -91,7 +91,7 @@
     "aliases": [
       "Eli Dachs"
     ],
-    "spotify_id": "",
+    "spotify_id": "2b8oGiI7DSFCjw6IgeZXSz",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -103,7 +103,7 @@
     "aliases": [
       "Yaakov Rosenblum"
     ],
-    "spotify_id": "",
+    "spotify_id": "6GlaWa4BtkvAWSvEZdEekN",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -115,7 +115,7 @@
     "aliases": [
       "Shaya Lexier"
     ],
-    "spotify_id": "",
+    "spotify_id": "24aAh5AHdFhDjd4m3BbPTd",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -127,7 +127,7 @@
     "aliases": [
       "BINYAMIN"
     ],
-    "spotify_id": "",
+    "spotify_id": "1IESZ6M5r9JvkoyBBHVtZz",
     "ig_handle": "binyamin.music",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -139,10 +139,10 @@
     "aliases": [
       "Zusha"
     ],
-    "spotify_id": "",
-    "ig_handle": "",
+    "spotify_id": "0VXG44vdmNhcTCipc2Iz3Z",
+    "ig_handle": "zushamusic",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "yosef-gestetner",
@@ -151,7 +151,7 @@
     "aliases": [
       "Yosef Gestetner"
     ],
-    "spotify_id": "",
+    "spotify_id": "5HAsvzFyNt3CF8HNO2naK8",
     "ig_handle": "yosefgestetner",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -163,7 +163,7 @@
     "aliases": [
       "Shlomo Zomick"
     ],
-    "spotify_id": "",
+    "spotify_id": "233bI67whpX1jPeHSVXr50",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -175,7 +175,7 @@
     "aliases": [
       "Moshe Auslander"
     ],
-    "spotify_id": "",
+    "spotify_id": "0JZ2sS9yQ37uGp5ayIlOWm",
     "ig_handle": "mosheauslander",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -187,7 +187,7 @@
     "aliases": [
       "TAI"
     ],
-    "spotify_id": "",
+    "spotify_id": "6P2KlqLzU016KUdIIChLcf",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -223,10 +223,10 @@
     "aliases": [
       "Eitan Katz"
     ],
-    "spotify_id": "",
-    "ig_handle": "",
+    "spotify_id": "6oDsYfBJxdK445B8xXyR8o",
+    "ig_handle": "eitankatz",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "gabe-bauman",
@@ -235,7 +235,7 @@
     "aliases": [
       "Gabe Bauman"
     ],
-    "spotify_id": "",
+    "spotify_id": "01ugG4PuY2ubBhmBPixwSA",
     "ig_handle": "gabebauman_music",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -247,7 +247,7 @@
     "aliases": [
       "Aryeh Kunstler"
     ],
-    "spotify_id": "",
+    "spotify_id": "6i9rrQVWx65TZ5v9ZDHPtw",
     "ig_handle": "aryehkunstler",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -259,7 +259,7 @@
     "aliases": [
       "Oshi Bloom"
     ],
-    "spotify_id": "",
+    "spotify_id": "7pzkgNKXUEyhqsC8DpWvYi",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -271,7 +271,7 @@
     "aliases": [
       "Seth Maza"
     ],
-    "spotify_id": "",
+    "spotify_id": "1NbhpTVHdK8QBUlpj9nUjG",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -283,7 +283,7 @@
     "aliases": [
       "Daniel Watman"
     ],
-    "spotify_id": "",
+    "spotify_id": "0bGgI89oU12WVxMv27MP61",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -319,10 +319,10 @@
     "aliases": [
       "Eli Schwebel"
     ],
-    "spotify_id": "",
-    "ig_handle": "",
+    "spotify_id": "4ru3Km0okhsf07ghm3FHtU",
+    "ig_handle": "elischwebel",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "aaron-razel",
@@ -331,7 +331,7 @@
     "aliases": [
       "Aaron Razel"
     ],
-    "spotify_id": "",
+    "spotify_id": "2RqSKsuk1Nv2drLcQd0HT0",
     "ig_handle": "aaron.razel",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -343,7 +343,7 @@
     "aliases": [
       "Dani Kunstler"
     ],
-    "spotify_id": "",
+    "spotify_id": "4Lugzrxgt5znZwsUfqblXW",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -355,7 +355,7 @@
     "aliases": [
       "Dovid Pearlman"
     ],
-    "spotify_id": "",
+    "spotify_id": "5Qh89NoKmcQw1EvGcxfIpZ",
     "ig_handle": "dovidpearlman",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -368,7 +368,7 @@
       "Yisroel Shaffren",
       "Yisrael Shaffren"
     ],
-    "spotify_id": "",
+    "spotify_id": "1t8cqEz0BOkl03dRMb3iZR",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -380,7 +380,7 @@
     "aliases": [
       "Oli Assor"
     ],
-    "spotify_id": "",
+    "spotify_id": "2ocIgj48ET3Dabhz90tjpl",
     "ig_handle": "oli_assor_music",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -392,7 +392,7 @@
     "aliases": [
       "Eitan Gedalya"
     ],
-    "spotify_id": "",
+    "spotify_id": "22uz7qlm3xx9KZp6tcwFh7",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -416,7 +416,7 @@
     "aliases": [
       "DJ Kraz"
     ],
-    "spotify_id": "",
+    "spotify_id": "6DQUlFzjWc6Ibpi3AivXjv",
     "ig_handle": "djkraz_official",
     "alert_mode": "instant",
     "needs_mapping": false
@@ -429,7 +429,7 @@
       "Shmuel",
       "שמואל"
     ],
-    "spotify_id": "",
+    "spotify_id": "2HTxp63G47uFSTqQ5urmbU",
     "ig_handle": "",
     "alert_mode": "instant",
     "needs_mapping": true
@@ -442,7 +442,7 @@
       "Bar Tzabary",
       "בר צברי"
     ],
-    "spotify_id": "",
+    "spotify_id": "3lDTgudSVNR05wyiJ1RptF",
     "ig_handle": "bartzabary",
     "alert_mode": "instant",
     "needs_mapping": false
