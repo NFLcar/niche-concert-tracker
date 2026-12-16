@@ -185,6 +185,7 @@ def poll_spotify_releases(artists: list[dict], releases: list[dict], today_iso: 
                 "release_type": album.get("album_type", "single"),
                 "release_date": release_date,
                 "url": album.get("external_urls", {}).get("spotify", ""),
+                "image_url": (album.get("images") or [{}])[0].get("url", "") if album.get("images") else "",
                 "discovered_at": datetime.now(timezone.utc).isoformat(),
                 # Back-catalogue albums are stored for the dashboard without sending old alerts.
                 "notified": not recent,
@@ -194,6 +195,42 @@ def poll_spotify_releases(artists: list[dict], releases: list[dict], today_iso: 
             if recent:
                 new_releases.append(item)
     return new_releases
+
+
+def spotify_album_id_from_url(url: str) -> str:
+    """Extract the Spotify album id from an open.spotify.com/album/<id> URL."""
+    match = re.search(r"open\.spotify\.com/album/([A-Za-z0-9]+)", url or "")
+    return match.group(1) if match else ""
+
+
+def backfill_release_images(releases: list[dict]) -> None:
+    """Fill in image_url for existing Spotify releases that lack one."""
+    if not (os.getenv("SPOTIFY_CLIENT_ID") and os.getenv("SPOTIFY_CLIENT_SECRET")):
+        return
+    try:
+        token = get_spotify_access_token()
+    except Exception:
+        return
+    headers = {"Authorization": f"Bearer {token}"}
+    for rel in releases:
+        if rel.get("image_url"):
+            continue
+        album_id = spotify_album_id_from_url(rel.get("url", ""))
+        if not album_id:
+            continue
+        try:
+            resp = requests.get(
+                f"https://api.spotify.com/v1/albums/{album_id}",
+                headers=headers,
+                timeout=20,
+            )
+        except requests.RequestException:
+            continue
+        if not resp.ok:
+            continue
+        images = resp.json().get("images") or []
+        if images and images[0].get("url"):
+            rel["image_url"] = images[0]["url"]
 
 
 def poll_instagram(artists: list[dict], state: dict, today_iso: str) -> list[tuple]:
@@ -685,6 +722,7 @@ def run_poll(digest_only: bool = False) -> None:
     artists = load_json(DATA_DIR / "artists.json", [])
     events = load_json(DATA_DIR / "events.json", [])
     releases = load_json(DATA_DIR / "releases.json", [])
+    backfill_release_images(releases)
     state = load_json(
         DATA_DIR / "state.json",
         {"seen_urls": [], "seen_instagram_urls": []},

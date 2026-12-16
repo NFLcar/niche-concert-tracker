@@ -134,6 +134,73 @@ class ReleaseWindowTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in releases], ["sp-recent"])
         self.assertEqual(new, [])
 
+    def test_spotify_poll_sets_image_url_from_album_images(self):
+        def album(rid, date):
+            return {
+                "id": rid,
+                "name": rid,
+                "album_type": "single",
+                "release_date": date,
+                "external_urls": {"spotify": f"https://open.spotify.com/album/{rid}"},
+                "images": [{"url": f"https://i.scdn.co/image/{rid}"}],
+            }
+
+        response = SimpleNamespace(
+            ok=True,
+            json=lambda: {"items": [album("recent", "2026-12-10")]},
+        )
+        artists = [{"id": "a", "name_en": "Artist", "spotify_id": "sid"}]
+        releases = []
+        with patch.dict(
+            os.environ, {"SPOTIFY_CLIENT_ID": "x", "SPOTIFY_CLIENT_SECRET": "y"}
+        ), patch.object(
+            poll, "get_spotify_access_token", return_value="token"
+        ), patch.object(poll.requests, "get", return_value=response):
+            new = poll.poll_spotify_releases(artists, releases, "2026-12-16")
+        self.assertEqual(len(new), 1)
+        self.assertEqual(new[0]["image_url"], "https://i.scdn.co/image/recent")
+
+
+class ReleaseImageTests(unittest.TestCase):
+    def test_spotify_album_id_from_url(self):
+        self.assertEqual(
+            poll.spotify_album_id_from_url("https://open.spotify.com/album/abc123"),
+            "abc123",
+        )
+        self.assertEqual(
+            poll.spotify_album_id_from_url("https://open.spotify.com/album/"),
+            "",
+        )
+        self.assertEqual(poll.spotify_album_id_from_url("https://example.com/x"), "")
+        self.assertEqual(poll.spotify_album_id_from_url(""), "")
+
+    def test_backfill_release_images_fills_missing_urls(self):
+        response = SimpleNamespace(
+            ok=True,
+            json=lambda: {"images": [{"url": "https://i.scdn.co/image/abc"}]},
+        )
+        releases = [
+            {"id": "r1", "url": "https://open.spotify.com/album/abc", "image_url": ""},
+            {"id": "r2", "url": "https://example.com", "image_url": ""},
+        ]
+        with patch.dict(
+            os.environ, {"SPOTIFY_CLIENT_ID": "x", "SPOTIFY_CLIENT_SECRET": "y"}
+        ), patch.object(
+            poll, "get_spotify_access_token", return_value="token"
+        ), patch.object(poll.requests, "get", return_value=response) as mock_get:
+            poll.backfill_release_images(releases)
+        self.assertEqual(releases[0]["image_url"], "https://i.scdn.co/image/abc")
+        self.assertEqual(releases[1].get("image_url", ""), "")
+        called = mock_get.call_args_list
+        self.assertEqual(len(called), 1)
+        self.assertIn("api.spotify.com/v1/albums/abc", called[0].args[0])
+
+    def test_backfill_release_images_skips_when_credentials_missing(self):
+        releases = [{"id": "r1", "url": "https://open.spotify.com/album/abc", "image_url": ""}]
+        with patch.dict(os.environ, {}, clear=True):
+            poll.backfill_release_images(releases)
+        self.assertEqual(releases[0].get("image_url", ""), "")
+
 
 class EventQualityTests(unittest.TestCase):
     def test_rejects_vague_undated_events(self):

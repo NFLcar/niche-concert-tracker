@@ -560,6 +560,7 @@
     }
     .release-art.art-b { background: var(--art-b); }
     .release-art.art-c { background: var(--art-c); }
+    .release-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .release-art::before {
       content: ""; position: absolute; top: 50%; right: -8px; width: 34px; height: 34px;
       transform: translateY(-50%); border-radius: 50%; border: 2px solid var(--art-ink);
@@ -1756,6 +1757,11 @@
       return rel.release_date ? fmtShortDate(rel.release_date) : "Recently";
     }
 
+    function releaseArtInner(rel) {
+      if (!rel.image_url) return "";
+      return `<img src="${esc(rel.image_url)}" alt="" aria-hidden="true">`;
+    }
+
     function releaseCard(rel, index) {
       const url = safeUrl(rel.url);
       const artClass = ["", " art-b", " art-c"][index % 3];
@@ -1764,7 +1770,7 @@
       return `
         <${tag} class="release-card${url ? "" : " is-static"}"${attrs}>
           <div class="release-top">
-            <div class="release-art${artClass}" aria-hidden="true"></div>
+            <div class="release-art${artClass}" aria-hidden="true">${releaseArtInner(rel)}</div>
             ${url ? `<span class="release-arrow" aria-hidden="true">${ICONS.arrow}</span>` : ""}
           </div>
           <div class="release-kind-line">
@@ -1783,7 +1789,7 @@
       const attrs = url ? ` href="${esc(url)}" target="_blank" rel="noopener noreferrer"` : "";
       return `
         <${tag} class="release-row${url ? "" : " is-static"}"${attrs}>
-          <div class="release-art${artClass}" aria-hidden="true"></div>
+          <div class="release-art${artClass}" aria-hidden="true">${releaseArtInner(rel)}</div>
           <div class="release-row-main">
             <h3 class="release-row-title">${bidiHtml(rel.title)}</h3>
             <p class="release-row-meta">${bidiHtml(rel.artist_name)} · ${esc(releaseTypeLabel(rel))} · ${esc(releaseDateLabel(rel))}</p>
