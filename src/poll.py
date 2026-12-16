@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -42,6 +43,11 @@ USER_AGENT = (
 URL_SHORTENERS = (
     "t.co", "bit.ly", "tinyurl.com", "goo.gl", "ow.ly", "lnk.to",
     "vt.tiktok.com", "vm.tiktok.com",
+)
+GLOBAL_LOCATION_MARKERS = (
+    "usa", "united states", "new york", "brooklyn", "los angeles", "miami",
+    "boston", "chicago", "toronto", "london", "paris", "berlin", "europe",
+    "uk", "canada", "australia",
 )
 
 DEFAULT_NEW_RELEASE_DAYS = 14
@@ -113,6 +119,21 @@ def is_recent_release(release_date: str, today_iso: str, max_age_days: Optional[
 def release_catalogue_days() -> int:
     """How far back Spotify releases are kept for the dashboard shelf."""
     return env_int("RELEASE_CATALOGUE_DAYS", DEFAULT_RELEASE_CATALOGUE_DAYS)
+
+
+def event_country(country: str = "", city: str = "", venue: str = "") -> str:
+    """Classify an event as Israel or Global; explicit country values win."""
+    value = str(country or "").strip()
+    if value:
+        return value
+    text = f"{city or ''} {venue or ''}".lower()
+    for marker in GLOBAL_LOCATION_MARKERS:
+        if " " in marker:
+            if marker in text:
+                return "Global"
+        elif re.search(r"\b" + re.escape(marker) + r"\b", text):
+            return "Global"
+    return "Israel"
 
 
 def poll_spotify_releases(artists: list[dict], releases: list[dict], today_iso: str) -> list[dict]:
@@ -532,6 +553,9 @@ def deliver_instant_notifications(
     for ev in events:
         if ev.get("notified"):
             continue
+        if event_country(ev.get("country", ""), ev.get("city", ""), ev.get("venue", "")) != "Israel":
+            ev["notified"] = True  # global events surface on the dashboard only
+            continue
         mode = _alert_mode(artists_by_id, ev.get("artist_id", ""))
         if mode == "muted":
             continue
@@ -601,6 +625,9 @@ def run_digest() -> None:
     upcoming = []
     for ev in events:
         if ev.get("notified"):
+            continue
+        if event_country(ev.get("country", ""), ev.get("city", ""), ev.get("venue", "")) != "Israel":
+            ev["notified"] = True  # global events surface on the dashboard only
             continue
         if _alert_mode(artists_by_id, ev.get("artist_id", "")) != "digest":
             continue
@@ -684,6 +711,7 @@ def run_poll(digest_only: bool = False) -> None:
         if ext_date and ext_date < today_iso:
             continue
         city = (ext.get("city") or "Israel").strip()
+        venue = (ext.get("venue") or "").strip()
         dedupe_key = stable_id(artist["id"], ext_date, city)
         if dedupe_key in existing_keys:
             continue
@@ -696,7 +724,8 @@ def run_poll(digest_only: bool = False) -> None:
             "date": ext_date,
             "time": (ext.get("time") or "").strip(),
             "city": city,
-            "venue": (ext.get("venue") or "").strip(),
+            "venue": venue,
+            "country": event_country(ext.get("country", ""), city, venue),
             "ticket_url": usable_ticket_url(ext.get("ticket_url", ""), src_url),
             "source_type": src_type,
             "source_url": src_url,

@@ -26,6 +26,7 @@ Return ONLY valid JSON with these exact keys:
   "time": "HH:MM" or "",
   "city": string,
   "venue": string,
+  "country": string ("Israel" for Israeli events; otherwise the country name),
   "ticket_url": string,
   "confidence": float (0.0 to 1.0)
 }
@@ -35,6 +36,7 @@ Rules:
 - Reject events whose date is before Today's date.
 - Reject pages that are only a generic category, venue page, or an event for a different artist.
 - Read any Hebrew or English text inside flyer images carefully for date, city, and venue.
+- Set "country" to Israel for Israeli events; for events elsewhere use the country named in the source. Leave it empty only when the location is genuinely unknown.
 - Prefer structured event data and page text when present; the search snippet alone may be incomplete.
 - For "ticket_url", copy an exact URL that appears in the source text or Source URL. Never invent, transliterate, or guess a URL or Hebrew slug. If no usable link is present, return an empty string.
 - Use the target artist's English name for "title" only if no official show title is available.
@@ -113,6 +115,7 @@ def _normalize_parsed(parsed: dict) -> Optional[dict]:
         "time": time,
         "city": _clean_text(parsed.get("city")),
         "venue": _clean_text(parsed.get("venue")),
+        "country": _clean_text(parsed.get("country")),
         "ticket_url": _clean_text(parsed.get("ticket_url")),
         "confidence": confidence,
     }

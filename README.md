@@ -37,7 +37,8 @@ With no API keys set, `poll.py` safely skips external checks and exits without m
 
 ## Notes
 - Extracted shows must have a real date; undated announcements are skipped until a date is known. URL shortener ticket links fall back to the discovered source link. Skipped extractions are logged rather than added to the dashboard.
-- The dashboard has two views: **Home** (next show, Upcoming/All scope, search) and **Artists** (A–Z list with search and a Needs mapping filter). The light/dark toggle saves your choice in that browser; without a saved choice, the site follows your system theme.
+- Shows carry a `country` value (Israel by default, or inferred as Global from city/venue text). They appear under the Home Israel/Global filter, but instant and digest push alerts are sent for Israel shows only.
+- The dashboard has two views: **Home** (next show, Israel/Global region filter, search) and **Artists** (A–Z list with search and a Needs mapping filter). The light/dark toggle saves your choice in that browser; without a saved choice, the site follows your system theme.
 - `data/state.json` stores extraction progress and is updated only by the poll workflow.
 - The daily poll runs at 08:00 Israel time; the digest runs Thursday at 09:00 Israel time.
 - To receive push notifications on your phone, install the ntfy app and subscribe to the same topic from `NTFY_TOPIC` (or use `https://ntfy.sh/<topic>` in a browser).

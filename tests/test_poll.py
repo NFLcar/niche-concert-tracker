@@ -174,6 +174,12 @@ class EventQualityTests(unittest.TestCase):
             "https://instagram.com/reel/x/",
         )
 
+    def test_event_country_classification(self):
+        self.assertEqual(poll.event_country("Israel", "", ""), "Israel")
+        self.assertEqual(poll.event_country("", "Jerusalem", "Zappa"), "Israel")
+        self.assertEqual(poll.event_country("", "New York", "Brooklyn"), "Global")
+        self.assertEqual(poll.event_country("USA", "", ""), "USA")
+
 
 class NotificationTests(unittest.TestCase):
     def setUp(self):
@@ -226,6 +232,19 @@ class NotificationTests(unittest.TestCase):
         ), patch.object(poll, "send_push_notification", return_value=False):
             poll.deliver_instant_notifications(events, [], self.artists, "2026-12-15")
         self.assertTrue(events[0]["notified"])
+
+    def test_global_events_are_not_alerted(self):
+        events = [{
+            "id": "global", "artist_id": "instant", "artist_name": "A",
+            "title": "Abroad", "date": "2026-12-20", "country": "Global",
+            "notified": False,
+        }]
+        with patch.dict(os.environ, {}, clear=True), patch.object(
+            poll, "is_push_configured", return_value=True
+        ), patch.object(poll, "send_push_notification", return_value=True) as send:
+            poll.deliver_instant_notifications(events, [], self.artists, "2026-12-15")
+        self.assertTrue(events[0]["notified"])
+        send.assert_not_called()
 
     def test_digest_message(self):
         self.assertEqual(poll.build_digest_message([], []), "")

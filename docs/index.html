@@ -1007,9 +1007,9 @@
           <p class="kicker">Your radar</p>
           <h1 id="homeHeading" tabindex="-1">What&rsquo;s next</h1>
         </div>
-        <div class="scope-switch" role="group" aria-label="Show filter">
-          <button type="button" class="scope-btn active" data-scope="upcoming" aria-pressed="true">Upcoming</button>
-          <button type="button" class="scope-btn" data-scope="all" aria-pressed="false">All</button>
+        <div class="scope-switch" role="group" aria-label="Region filter">
+          <button type="button" class="scope-btn active" data-region="israel" aria-pressed="true">Israel</button>
+          <button type="button" class="scope-btn" data-region="global" aria-pressed="false">Global</button>
         </div>
       </div>
 
@@ -1248,7 +1248,7 @@
 
     const state = {
       view: "home",
-      scope: "upcoming",
+      region: "israel",
       events: [],
       releases: [],
       artists: [],
@@ -1657,6 +1657,23 @@
       return parts.length ? parts.join(", ") : "Venue TBA";
     }
 
+    function eventRegion(ev) {
+      const country = String(ev.country || "").trim().toLowerCase();
+      if (country === "israel" || country === "il") return "israel";
+      if (country) return "global";
+      const text = [ev.city, ev.venue].map((v) => String(v || "")).join(" ").toLowerCase();
+      const globalMarkers = [
+        "usa", "united states", "new york", "brooklyn", "los angeles", "miami",
+        "boston", "chicago", "toronto", "london", "paris", "berlin", "europe",
+        "uk", "canada", "australia"
+      ];
+      return globalMarkers.some((marker) =>
+        /\s/.test(marker)
+          ? text.includes(marker)
+          : new RegExp(`\\b${marker}\\b`, "i").test(text)
+      ) ? "global" : "israel";
+    }
+
     function eventLink(ev) {
       return safeUrl(ev.ticket_url) || safeUrl(ev.source_url);
     }
@@ -1806,8 +1823,9 @@
     }
 
     function renderHomeSearch(query, today) {
-      const { upcoming, past } = splitEvents(today);
-      const scopedShows = state.scope === "all" ? [...upcoming, ...past] : upcoming;
+      const scopedShows = sortedEvents().filter(
+        (ev) => (!ev.date || ev.date >= today) && eventRegion(ev) === state.region
+      );
       const showMatches = scopedShows.filter((ev) => matchesQuery(eventHaystack(ev), query));
       const releaseMatches = sortedReleases().filter((rel) => matchesQuery(releaseHaystack(rel), query));
       const box = $("searchResults");
@@ -1816,8 +1834,8 @@
       const safeQ = esc(query);
 
       if (!showMatches.length && !releaseMatches.length) {
-        const scopeHint = state.scope === "upcoming" ? ", or switch to All to include past shows" : "";
-        box.innerHTML = `<div class="empty-state search-empty"><strong>No matches for &ldquo;${safeQ}&rdquo;</strong><p>Try another artist, show, venue, or city${esc(scopeHint)}.</p></div>`;
+        const otherRegion = state.region === "israel" ? "Global" : "Israel";
+        box.innerHTML = `<div class="empty-state search-empty"><strong>No matches for &ldquo;${safeQ}&rdquo;</strong><p>Try another artist, show, venue, or city, or switch to ${otherRegion}.</p></div>`;
         return;
       }
 
@@ -1834,7 +1852,7 @@
           <section class="results-group" aria-labelledby="searchShowsHeading">
             <div class="section-head">
               <h2 id="searchShowsHeading">Shows</h2>
-              <span class="section-meta">${state.scope === "all" ? "All dates" : "Upcoming"}</span>
+              <span class="section-meta">${state.region === "israel" ? "Israel" : "Global"}</span>
             </div>
             <div class="show-list">${showMatches.map((ev) => showRow(ev, today)).join("")}</div>
           </section>`;
@@ -1869,47 +1887,33 @@
       $("searchResults").innerHTML = "";
       $("homeGrid").hidden = false;
 
-      const { upcoming, past } = splitEvents(today);
-      const focal = upcoming[0] || null;
-      const restUpcoming = focal ? upcoming.filter((ev) => ev !== focal) : upcoming.slice();
+      const regionEvents = sortedEvents().filter(
+        (ev) => (!ev.date || ev.date >= today) && eventRegion(ev) === state.region
+      );
+      const focal = regionEvents[0] || null;
+      const rest = focal ? regionEvents.filter((ev) => ev !== focal) : regionEvents.slice();
+      const regionLabel = state.region === "israel" ? "Israel" : "Global";
+      const otherRegion = state.region === "israel" ? "Global" : "Israel";
       $("nextShowSection").innerHTML = focal ? renderFocal(focal, today) : "";
       $("homeGrid").classList.toggle("no-focal", !focal);
 
-      let heading = "Also coming up";
+      const heading = focal ? "Also coming up" : "Upcoming shows";
       let listHtml = "";
       let listClass = "show-list";
-      if (state.scope === "upcoming") {
-        heading = focal ? "Also coming up" : "Upcoming shows";
-        if (restUpcoming.length) {
-          listHtml = restUpcoming.map((ev) => showRow(ev, today)).join("");
-        } else {
-          listClass += " is-empty";
-          if (!state.events.length) {
-            listHtml = emptyStateHtml("No shows tracked yet.", "The daily poll will add upcoming shows here as they’re announced.");
-          } else if (!upcoming.length) {
-            listHtml = emptyStateHtml("Nothing upcoming right now.", "Switch to All to look back at past shows, or check again after the next daily poll.");
-          } else {
-            listHtml = emptyStateHtml("That’s the only upcoming show on the radar.", "More will appear here as soon as they’re announced.");
-          }
-        }
-      } else if (!state.events.length) {
-        heading = "All shows";
-        listClass += " is-empty";
-        listHtml = emptyStateHtml("No shows tracked yet.", "The daily poll will add upcoming shows here as they’re announced.");
-      } else if (!focal) {
-        heading = "Past shows";
-        listHtml = past.map((ev) => showRow(ev, today)).join("");
+      if (rest.length) {
+        listHtml = rest.map((ev) => showRow(ev, today)).join("");
       } else {
-        heading = "More shows";
-        let inner = restUpcoming.map((ev) => showRow(ev, today)).join("");
-        if (past.length) {
-          inner += `<div class="list-divider"><span>Past shows</span></div>${past.map((ev) => showRow(ev, today)).join("")}`;
+        listClass += " is-empty";
+        if (!state.events.length) {
+          listHtml = emptyStateHtml("No shows tracked yet.", "The daily poll will add upcoming shows here as they’re announced.");
+        } else if (!regionEvents.length) {
+          listHtml = emptyStateHtml(
+            `No ${regionLabel} shows right now.`,
+            `Switch to ${otherRegion} or check again after the next daily poll.`
+          );
+        } else {
+          listHtml = emptyStateHtml("That’s the only upcoming show on the radar.", "More will appear here as soon as they’re announced.");
         }
-        if (!inner) {
-          listClass += " is-empty";
-          inner = emptyStateHtml("Nothing else on the calendar yet.", "New shows will appear here as they’re announced.");
-        }
-        listHtml = inner;
       }
       $("alsoHeading").textContent = heading;
       const alsoList = $("alsoList");
@@ -2413,9 +2417,9 @@
 
       document.querySelectorAll(".scope-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.scope = btn.dataset.scope === "all" ? "all" : "upcoming";
+          state.region = btn.dataset.region === "global" ? "global" : "israel";
           document.querySelectorAll(".scope-btn").forEach((other) => {
-            const active = other.dataset.scope === state.scope;
+            const active = other.dataset.region === state.region;
             other.classList.toggle("active", active);
             other.setAttribute("aria-pressed", String(active));
           });
