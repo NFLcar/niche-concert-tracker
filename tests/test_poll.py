@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -167,6 +168,33 @@ class NotificationTests(unittest.TestCase):
         self.assertNotIn("*", message)
 
 
+class UsableTicketUrlTests(unittest.TestCase):
+    def test_keeps_working_link(self):
+        response = SimpleNamespace(status_code=200, close=lambda: None)
+        with patch.object(poll.requests, "get", return_value=response) as get:
+            result = poll.usable_ticket_url(
+                "https://tickchak.co.il/a", "https://fallback.example"
+            )
+        self.assertEqual(result, "https://tickchak.co.il/a")
+        get.assert_called_once()
+
+    def test_falls_back_on_404_or_invalid_link(self):
+        response = SimpleNamespace(status_code=404, close=lambda: None)
+        with patch.object(poll.requests, "get", return_value=response):
+            self.assertEqual(
+                poll.usable_ticket_url("https://x.example/404", "https://fallback.example"),
+                "https://fallback.example",
+            )
+        self.assertEqual(
+            poll.usable_ticket_url("not a url", "https://fallback.example"),
+            "https://fallback.example",
+        )
+        self.assertEqual(
+            poll.usable_ticket_url("", "https://fallback.example"),
+            "https://fallback.example",
+        )
+
+
 class PollInstagramTests(unittest.TestCase):
     def setUp(self):
         self.artists = [{"id": "a", "name_en": "Artist", "ig_handle": "artistig"}]
@@ -175,7 +203,12 @@ class PollInstagramTests(unittest.TestCase):
             {"title": "old", "snippet": "", "url": "https://www.instagram.com/p/old/"},
             {"title": "fail", "snippet": "", "url": "https://www.instagram.com/p/fail/"},
             {"title": "not-a-show", "snippet": "", "url": "https://www.instagram.com/p/plain/"},
-            {"title": "show", "snippet": "", "url": "https://www.instagram.com/p/show/"},
+            {
+                "title": "show",
+                "snippet": "",
+                "url": "https://www.instagram.com/p/show/",
+                "image": "https://img.example/show.jpg",
+            },
             {"title": "other", "snippet": "", "url": "https://example.com/p/other/"},
         ]
 
@@ -206,7 +239,7 @@ class PollInstagramTests(unittest.TestCase):
             poll, "extractor_enabled", return_value=True
         ), patch.object(poll, "search_web", return_value=self.hits) as search, patch.object(
             poll, "extract_concert_from_content", side_effect=fake_extract
-        ), patch.object(poll.time, "sleep", return_value=None):
+        ) as extract, patch.object(poll.time, "sleep", return_value=None):
             found = poll.poll_instagram(self.artists, state, "2026-12-15")
 
         search.assert_called_once()
@@ -226,6 +259,12 @@ class PollInstagramTests(unittest.TestCase):
                 "https://www.instagram.com/p/show/",
             ],
         )
+        show_call = next(
+            c
+            for c in extract.call_args_list
+            if c.kwargs.get("source_url") == "https://www.instagram.com/p/show/"
+        )
+        self.assertEqual(show_call.kwargs["image_url"], "https://img.example/show.jpg")
 
     def test_skips_without_marking_seen_when_gemini_missing(self):
         state = {"seen_instagram_urls": ["https://www.instagram.com/p/old/"]}

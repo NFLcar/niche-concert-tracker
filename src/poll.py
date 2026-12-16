@@ -10,6 +10,7 @@ import time
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
@@ -191,11 +192,13 @@ def poll_instagram(artists: list[dict], state: dict, today_iso: str) -> list[tup
                     f"Search result snippet: {hit.get('snippet', '')}",
                 ]
             )
+            image_url = (hit.get("image") or "").strip()
             try:
                 extracted = extract_concert_from_content(
                     artist_name=artist["name_en"],
                     text=text,
                     source_url=url,
+                    image_url=image_url,
                     today_iso=today_iso,
                 )
             except ExtractError as exc:
@@ -232,6 +235,7 @@ def search_web(query: str) -> list[dict]:
                     "title": r.get("title", ""),
                     "snippet": r.get("snippet", ""),
                     "url": r.get("link", ""),
+                    "image": r.get("image", "") or "",
                 }
                 for r in resp.json().get("organic", [])
             ]
@@ -254,12 +258,39 @@ def search_web(query: str) -> list[dict]:
                     "title": r.get("title", ""),
                     "snippet": r.get("description", ""),
                     "url": r.get("url", ""),
+                    "image": r.get("thumbnail", "") or "",
                 }
                 for r in resp.json().get("web", {}).get("results", [])
             ]
         print(f"[Search WARN] Brave HTTP {resp.status_code}")
 
     return []
+
+
+def usable_ticket_url(candidate: str, fallback: str = "") -> str:
+    """Return a ticket link that loads, or fall back to the discovered source URL."""
+    url = (candidate or "").strip()
+    fallback = (fallback or "").strip()
+    if not url or url == fallback:
+        return fallback or url
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            return fallback
+        resp = requests.get(
+            url,
+            headers={"User-Agent": USER_AGENT},
+            timeout=12,
+            stream=True,
+            allow_redirects=True,
+        )
+        status = resp.status_code
+        resp.close()
+        if status in (404, 410):
+            return fallback
+    except requests.RequestException:
+        return fallback
+    return url
 
 
 def fetch_page_hints(url: str) -> str:
@@ -624,7 +655,7 @@ def run_poll(digest_only: bool = False) -> None:
             "time": (ext.get("time") or "").strip(),
             "city": city,
             "venue": (ext.get("venue") or "").strip(),
-            "ticket_url": ext.get("ticket_url") or src_url,
+            "ticket_url": usable_ticket_url(ext.get("ticket_url", ""), src_url),
             "source_type": src_type,
             "source_url": src_url,
             "confidence": ext.get("confidence", 0.8),

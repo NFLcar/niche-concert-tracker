@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import time
 from typing import Optional
 import requests
 
@@ -14,6 +15,7 @@ except ImportError:
     types = None
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
+FALLBACK_MODELS = ("gemini-3.1-flash-lite", "gemini-3.6-flash")
 
 SYSTEM_PROMPT = """You extract live concert/show announcements in Israel for a specific artist.
 Return ONLY valid JSON with these exact keys:
@@ -34,6 +36,7 @@ Rules:
 - Reject pages that are only a generic category, venue page, or an event for a different artist.
 - Read any Hebrew or English text inside flyer images carefully for date, city, and venue.
 - Prefer structured event data and page text when present; the search snippet alone may be incomplete.
+- For "ticket_url", copy an exact URL that appears in the source text or Source URL. Never invent, transliterate, or guess a URL or Hebrew slug. If no usable link is present, return an empty string.
 - Use the target artist's English name for "title" only if no official show title is available.
 """
 
@@ -45,6 +48,14 @@ class ExtractError(RuntimeError):
 def extractor_enabled() -> bool:
     """Return True when Gemini is configured and the SDK is importable."""
     return bool(os.getenv("GEMINI_API_KEY", "").strip()) and genai is not None and types is not None
+
+
+def _is_transient_error(exc: Exception) -> bool:
+    message = str(exc).lower()
+    return any(
+        token in message
+        for token in ("503", "429", "unavailable", "resource_exhausted", "quota", "high demand")
+    )
 
 
 def _parse_json_block(raw: str) -> Optional[dict]:
@@ -135,21 +146,27 @@ def extract_concert_from_content(
         except requests.RequestException:
             pass
 
-    model = os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
-    try:
-        resp = client.models.generate_content(
-            model=model,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                temperature=0.1,
-                response_mime_type="application/json",
-            ),
-        )
-    except Exception as exc:
-        raise ExtractError(str(exc)) from exc
-
-    parsed = _parse_json_block(resp.text or "")
-    if not parsed:
-        return None
-    return _normalize_parsed(parsed)
+    configured = os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
+    models = [configured] + [m for m in FALLBACK_MODELS if m != configured]
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        temperature=0.1,
+        response_mime_type="application/json",
+    )
+    last_error: Optional[Exception] = None
+    for index, model in enumerate(models):
+        try:
+            resp = client.models.generate_content(
+                model=model, contents=contents, config=config
+            )
+        except Exception as exc:
+            last_error = exc
+            if _is_transient_error(exc) and index + 1 < len(models):
+                time.sleep(1)
+                continue
+            raise ExtractError(str(exc)) from exc
+        parsed = _parse_json_block(resp.text or "")
+        if not parsed:
+            return None
+        return _normalize_parsed(parsed)
+    raise ExtractError(str(last_error) if last_error else "No extraction model available")

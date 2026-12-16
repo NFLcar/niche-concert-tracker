@@ -102,6 +102,86 @@ class ExtractConcertTests(unittest.TestCase):
         self.assertEqual(calls["model"], "gemini-3.5-flash-lite")
         self.assertEqual(calls["config"]["response_mime_type"], "application/json")
 
+    def test_image_flyer_is_sent_to_gemini(self):
+        calls = {}
+
+        class FakeModels:
+            def generate_content(self, **kwargs):
+                calls.update(kwargs)
+                return SimpleNamespace(
+                    text='{"is_israel_concert": true, "title": "Flyer show", '
+                    '"date": "2027-01-02", "time": "20:30", "city": "Jerusalem", '
+                    '"venue": "Terminal", "ticket_url": "", "confidence": 0.9}'
+                )
+
+        fake_genai = SimpleNamespace(
+            Client=lambda api_key: SimpleNamespace(models=FakeModels())
+        )
+        fake_types = SimpleNamespace(
+            GenerateContentConfig=lambda **kwargs: kwargs,
+            Part=SimpleNamespace(from_bytes=lambda **kwargs: kwargs),
+        )
+        image_resp = SimpleNamespace(
+            ok=True,
+            headers={"content-type": "image/jpeg"},
+            content=b"fake-image-bytes",
+        )
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch.object(
+            extract_events, "genai", fake_genai
+        ), patch.object(extract_events, "types", fake_types), patch.object(
+            extract_events.requests, "get", return_value=image_resp
+        ) as get:
+            result = extract_events.extract_concert_from_content(
+                "Artist",
+                "Post text",
+                "https://instagram.com/p/abc",
+                image_url="https://img.example/flyer.jpg",
+                today_iso="2026-12-15",
+            )
+
+        self.assertEqual(result["title"], "Flyer show")
+        get.assert_called_once_with("https://img.example/flyer.jpg", timeout=15)
+        contents = calls["contents"]
+        self.assertEqual(len(contents), 2)
+        self.assertEqual(
+            contents[1], {"data": b"fake-image-bytes", "mime_type": "image/jpeg"}
+        )
+
+    def test_falls_back_to_another_model_on_transient_error(self):
+        attempted = []
+
+        class FlakyModels:
+            def generate_content(self, **kwargs):
+                attempted.append(kwargs["model"])
+                if len(attempted) == 1:
+                    raise RuntimeError("503 UNAVAILABLE: high demand")
+                return SimpleNamespace(
+                    text='{"is_israel_concert": true, "title": "Fallback show", '
+                    '"date": "2027-01-03", "time": "21:00", "city": "Tel Aviv", '
+                    '"venue": "Haezor", "ticket_url": "", "confidence": 0.9}'
+                )
+
+        fake_genai = SimpleNamespace(
+            Client=lambda api_key: SimpleNamespace(models=FlakyModels())
+        )
+        fake_types = SimpleNamespace(
+            GenerateContentConfig=lambda **kwargs: kwargs,
+            Part=SimpleNamespace(from_bytes=lambda **kwargs: kwargs),
+        )
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch.object(
+            extract_events, "genai", fake_genai
+        ), patch.object(extract_events, "types", fake_types), patch.object(
+            extract_events.time, "sleep", return_value=None
+        ):
+            result = extract_events.extract_concert_from_content(
+                "Artist", "Post text", "https://instagram.com/p/abc"
+            )
+
+        self.assertEqual(result["title"], "Fallback show")
+        self.assertEqual(attempted[0], "gemini-3.5-flash-lite")
+        self.assertEqual(attempted[1], "gemini-3.1-flash-lite")
+        self.assertGreaterEqual(len(attempted), 2)
+
     def test_gemini_failure_raises_extract_error(self):
         class FailingModels:
             def generate_content(self, **kwargs):

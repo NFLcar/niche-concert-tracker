@@ -8,9 +8,9 @@
       "עקב"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "gavriel_ekev",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "dovid-rotberg",
@@ -32,9 +32,9 @@
       "Yosef Kugler"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "yosefkuglermusic",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "chaim-ghoori",
@@ -44,9 +44,9 @@
       "Chaim Ghoori"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "chaimghoori",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "nochi-krohn-band",
@@ -68,9 +68,9 @@
       "Ari Goldwag"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "arigoldwag",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "sholom",
@@ -128,9 +128,9 @@
       "BINYAMIN"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "binyamin.music",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "zusha",
@@ -176,9 +176,9 @@
       "Moshe Auslander"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "mosheauslander",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "tai",
@@ -236,9 +236,9 @@
       "Gabe Bauman"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "gabebauman_music",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "aryeh-kunstler",
@@ -248,9 +248,9 @@
       "Aryeh Kunstler"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "aryehkunstler",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "oshi-bloom",
@@ -332,9 +332,9 @@
       "Aaron Razel"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "aaron.razel",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "dani-kunstler",
@@ -356,9 +356,9 @@
       "Dovid Pearlman"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "dovidpearlman",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "yisroel-shaffren",
@@ -381,9 +381,9 @@
       "Oli Assor"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "oli_assor_music",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "eitan-gedalya",
@@ -417,9 +417,9 @@
       "DJ Kraz"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "djkraz_official",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   },
   {
     "id": "shmuel",
@@ -443,8 +443,8 @@
       "בר צברי"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "bartzabary",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   }
 ]
