@@ -802,6 +802,45 @@
     .token-note { margin: 0; color: var(--muted); font-size: 0.68rem; font-weight: 600; line-height: 1.35; }
     .token-forget { min-height: 44px; padding: 0 10px; color: var(--link); font-size: 0.75rem; }
 
+    /* Destructive artist removal */
+    .danger-box {
+      margin-top: 14px; background: var(--err-bg); border: 2px solid var(--err-border);
+      border-radius: 14px; overflow: hidden; color: var(--err-ink);
+    }
+    .danger-box summary {
+      list-style: none; display: flex; align-items: center; gap: 10px; min-height: 54px;
+      padding: 8px 13px; cursor: pointer; color: var(--err-ink); user-select: none;
+    }
+    .danger-box summary::-webkit-details-marker { display: none; }
+    .danger-box summary:hover { background: rgba(0, 0, 0, 0.04); }
+    .danger-summary { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .danger-title { font-size: 0.82rem; font-weight: 800; line-height: 1.25; }
+    .danger-sub { font-size: 0.69rem; font-weight: 600; opacity: 0.86; line-height: 1.3; }
+    .danger-chevron { color: var(--err-ink); transition: transform 0.18s ease; }
+    .danger-box[open] .danger-chevron { transform: rotate(180deg); }
+    .danger-content { display: grid; gap: 10px; padding: 2px 13px 13px; }
+    .danger-content .hint { margin: 0; font-size: 0.75rem; font-weight: 500; line-height: 1.5; }
+    .danger-content .hint strong { font-weight: 800; }
+    .danger-content .hint code {
+      padding: 1px 4px; border-radius: 4px; border: 1px solid var(--err-border);
+      background: var(--bg); color: var(--err-ink); font-family: var(--font-mono);
+      font-size: 0.68rem; overflow-wrap: anywhere;
+    }
+    .btn-danger {
+      min-height: 48px; padding: 0 16px; border-radius: 12px;
+      background: transparent; color: var(--err-ink); border: 2px solid var(--err-border);
+      font-weight: 800;
+    }
+    .btn-danger:hover { background: var(--err-border); color: var(--bg); }
+    .btn-danger:disabled { opacity: 0.55; cursor: wait; }
+    .delete-confirm {
+      display: grid; gap: 9px; padding: 10px; border-radius: 11px;
+      border: 1.5px dashed var(--err-border); background: var(--bg);
+    }
+    .delete-confirm p { margin: 0; font-size: 0.76rem; font-weight: 700; line-height: 1.45; color: var(--err-ink); }
+    .delete-actions { display: flex; gap: 8px; }
+    .delete-actions .btn { flex: 1 1 auto; min-height: 44px; }
+
     .noscript {
       margin: 16px; padding: 14px; border: 2px solid var(--warn-border);
       border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink);
@@ -1003,7 +1042,7 @@
           </section>
           <section class="releases-section" aria-labelledby="releasesHeading">
             <div class="section-head">
-              <h2 id="releasesHeading">New songs</h2>
+              <h2 id="releasesHeading">Recent songs</h2>
               <span class="section-meta" id="releasesMeta"></span>
             </div>
             <div id="releaseShelf" class="release-shelf"><div class="loading-state">Loading songs&hellip;</div></div>
@@ -1167,6 +1206,28 @@
             </div>
           </div>
         </details>
+
+        <details id="deleteDetails" class="danger-box" hidden>
+          <summary>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v6M14 11v6"></path></svg>
+            <span class="danger-summary">
+              <span class="danger-title">Remove artist</span>
+              <span class="danger-sub">Delete from the roster on GitHub</span>
+            </span>
+            <svg class="icon-sm danger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </summary>
+          <div class="danger-content">
+            <p class="hint">Removes <strong id="deleteName">this artist</strong> from <code>data/artists.json</code> and <code>docs/data/artists.json</code>. Existing shows and songs stay in the data.</p>
+            <button type="button" id="deleteArtistBtn" class="btn btn-danger">Delete artist</button>
+            <div id="deleteConfirm" class="delete-confirm" hidden>
+              <p id="deleteConfirmText">Delete this artist?</p>
+              <div class="delete-actions">
+                <button type="button" id="cancelDeleteBtn" class="btn btn-ghost">Keep artist</button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Yes, delete</button>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
 
       <div id="artistFormError" class="notice form-notice" role="alert" hidden></div>
@@ -1197,6 +1258,8 @@
       editingArtistId: null
     };
     const ALERT_LABELS = { instant: "Instant alerts", digest: "Weekly digest", muted: "Muted" };
+    const RELEASE_CATALOGUE_DAYS = 90;
+    const RELEASE_SHELF_LIMIT = 12;
     const TOKEN_KEY = "nct_github_token";
     const THEME_KEY = "nct_theme";
     const DATE_LOCALE = "en-GB";
@@ -1732,6 +1795,16 @@
       );
     }
 
+    function recentReleases(today) {
+      const now = parseIsoDate(today);
+      if (!now) return sortedReleases();
+      return sortedReleases().filter((rel) => {
+        const date = parseIsoDate(rel.release_date);
+        if (!date) return false;
+        return Math.round((now - date) / 86400000) <= RELEASE_CATALOGUE_DAYS;
+      });
+    }
+
     function renderHomeSearch(query, today) {
       const { upcoming, past } = splitEvents(today);
       const scopedShows = state.scope === "all" ? [...upcoming, ...past] : upcoming;
@@ -1770,7 +1843,7 @@
         html += `
           <section class="results-group" aria-labelledby="searchSongsHeading">
             <div class="section-head">
-              <h2 id="searchSongsHeading">New songs</h2>
+              <h2 id="searchSongsHeading">Songs</h2>
               <span class="section-meta">${releaseMatches.length} release${releaseMatches.length === 1 ? "" : "s"}</span>
             </div>
             <div class="release-list">${releaseMatches.map((rel, idx) => releaseRow(rel, idx)).join("")}</div>
@@ -1843,9 +1916,12 @@
       alsoList.className = listClass;
       alsoList.innerHTML = listHtml;
 
-      const releases = sortedReleases();
-      $("releasesMeta").textContent = releases.length
-        ? `${releases.length} release${releases.length === 1 ? "" : "s"}`
+      const allRecent = recentReleases(today);
+      const releases = allRecent.slice(0, RELEASE_SHELF_LIMIT);
+      $("releasesMeta").textContent = allRecent.length
+        ? allRecent.length > releases.length
+          ? `${releases.length} of ${allRecent.length} recent`
+          : `${allRecent.length} recent`
         : "";
       const shelf = $("releaseShelf");
       if (releases.length) {
@@ -1853,7 +1929,7 @@
         shelf.innerHTML = releases.map((rel, idx) => releaseCard(rel, idx)).join("");
       } else {
         shelf.className = "show-list is-empty";
-        shelf.innerHTML = emptyStateHtml("No new songs tracked yet.", "New singles and releases from your artists will land here.");
+        shelf.innerHTML = emptyStateHtml("No recent songs yet.", "New singles and albums from your artists will land here within the last 90 days.");
       }
     }
 
@@ -2102,6 +2178,70 @@
       saveBtn.textContent = isSaving ? "Saving…" : "Save to GitHub";
       $("cancelArtistBtn").disabled = isSaving;
       $("closeArtistBtn").disabled = isSaving;
+      $("deleteArtistBtn").disabled = isSaving;
+      $("confirmDeleteBtn").disabled = isSaving;
+      $("cancelDeleteBtn").disabled = isSaving;
+    }
+
+    function resetDeleteConfirm() {
+      $("deleteConfirm").hidden = true;
+      $("deleteArtistBtn").hidden = false;
+    }
+
+    function showDeleteConfirm() {
+      const artist = state.artists.find((item) => item.id === state.editingArtistId);
+      if (!artist || savingArtist) return;
+      $("deleteConfirmText").textContent =
+        `Delete ${artist.name_en} from the roster? This can’t be undone from the dashboard.`;
+      $("deleteArtistBtn").hidden = true;
+      $("deleteConfirm").hidden = false;
+      $("cancelDeleteBtn").focus();
+    }
+
+    async function confirmDeleteArtist() {
+      if (!state.editingArtistId || savingArtist) return;
+      const artist = state.artists.find((item) => item.id === state.editingArtistId);
+      if (!artist) {
+        showArtistFormError("This artist is no longer in the roster. Reload the page and try again.");
+        return;
+      }
+      const typedToken = $("fToken").value.trim();
+      const token = typedToken || getStoredToken();
+      if (!token) {
+        showArtistFormError("Enter a GitHub token to delete an artist.");
+        $("tokenDetails").open = true;
+        $("tokenStatus").textContent = "Needed to delete";
+        $("fToken").focus();
+        return;
+      }
+      showArtistFormError("");
+      savingArtist = true;
+      setSavingUi(true);
+      const deleteBtn = $("confirmDeleteBtn");
+      deleteBtn.textContent = "Deleting…";
+      try {
+        const remoteArtists = await fetchRemoteArtists(token);
+        if (!remoteArtists.some((item) => item.id === artist.id)) {
+          throw new Error("This artist is no longer in data/artists.json. Reload the page and try again.");
+        }
+        const updated = remoteArtists.filter((item) => item.id !== artist.id);
+        const sha = await commitArtists(updated, token, `chore: remove artist ${artist.name_en}`);
+        if (typedToken) storeToken(typedToken);
+        state.artists = updated;
+        if ($("artistDialog").open) $("artistDialog").close();
+        renderAll();
+        setNotice(
+          `Removed “${artist.name_en}” from GitHub (${sha.slice(0, 7)}). The live site will update in about a minute.`,
+          "success"
+        );
+        requestAnimationFrame(() => $("artistsHeading").focus({ preventScroll: true }));
+      } catch (err) {
+        showArtistFormError(githubErrorMessage(err));
+      } finally {
+        savingArtist = false;
+        setSavingUi(false);
+        deleteBtn.textContent = "Yes, delete";
+      }
     }
 
     function openArtistDialog(artist = null) {
@@ -2123,6 +2263,10 @@
       showArtistFormError("");
       setSavingUi(false);
       refreshTokenUi();
+      $("deleteDetails").hidden = !artist;
+      $("deleteDetails").open = false;
+      $("deleteName").textContent = artist ? artist.name_en : "this artist";
+      resetDeleteConfirm();
       const dialog = $("artistDialog");
       if (!dialog.open) dialog.showModal();
       document.documentElement.classList.add("modal-open");
@@ -2342,6 +2486,7 @@
         document.documentElement.classList.remove("modal-open");
         state.editingArtistId = null;
         showArtistFormError("");
+        resetDeleteConfirm();
       });
       $("forgetTokenBtn").addEventListener("click", () => {
         forgetToken();
@@ -2349,6 +2494,12 @@
         showArtistFormError("Saved token forgotten.");
         $("fToken").focus();
       });
+      $("deleteArtistBtn").addEventListener("click", showDeleteConfirm);
+      $("cancelDeleteBtn").addEventListener("click", () => {
+        resetDeleteConfirm();
+        $("deleteArtistBtn").focus();
+      });
+      $("confirmDeleteBtn").addEventListener("click", confirmDeleteArtist);
 
       document.querySelectorAll(".seg-btn").forEach((btn) => {
         btn.addEventListener("click", () => setAlertMode(btn.dataset.alertMode));

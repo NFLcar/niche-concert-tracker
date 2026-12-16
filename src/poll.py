@@ -42,6 +42,7 @@ USER_AGENT = (
 
 DEFAULT_NEW_RELEASE_DAYS = 14
 DEFAULT_DIGEST_RELEASE_DAYS = 30
+DEFAULT_RELEASE_CATALOGUE_DAYS = 90
 MAX_PAGES_PER_ARTIST = 4
 MAX_DIGEST_EVENTS = 15
 MAX_DIGEST_RELEASES = 10
@@ -105,6 +106,11 @@ def is_recent_release(release_date: str, today_iso: str, max_age_days: Optional[
     return (today - released).days <= max_age_days
 
 
+def release_catalogue_days() -> int:
+    """How far back Spotify releases are kept for the dashboard shelf."""
+    return env_int("RELEASE_CATALOGUE_DAYS", DEFAULT_RELEASE_CATALOGUE_DAYS)
+
+
 def poll_spotify_releases(artists: list[dict], releases: list[dict], today_iso: str) -> list[dict]:
     if not (os.getenv("SPOTIFY_CLIENT_ID") and os.getenv("SPOTIFY_CLIENT_SECRET")):
         print("[Spotify] Credentials not set; skipping release check.")
@@ -119,6 +125,7 @@ def poll_spotify_releases(artists: list[dict], releases: list[dict], today_iso: 
     headers = {"Authorization": f"Bearer {token}"}
     seen_ids = {r["id"] for r in releases}
     new_releases = []
+    catalogue_days = release_catalogue_days()
 
     for artist in artists:
         sid = artist.get("spotify_id", "").strip()
@@ -141,6 +148,9 @@ def poll_spotify_releases(artists: list[dict], releases: list[dict], today_iso: 
             if rid in seen_ids:
                 continue
             release_date = album.get("release_date", "") or ""
+            # Keep the shelf recent: old catalogue items are not stored or alerted.
+            if not is_recent_release(release_date, today_iso, catalogue_days):
+                continue
             recent = is_recent_release(release_date, today_iso)
             item = {
                 "id": rid,

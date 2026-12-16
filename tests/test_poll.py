@@ -99,6 +99,41 @@ class ReleaseWindowTests(unittest.TestCase):
             poll.stable_id(" artist ", "2026-12-15", "TEL AVIV"),
         )
 
+    def test_catalogue_window_is_configurable(self):
+        with patch.dict(os.environ, {"RELEASE_CATALOGUE_DAYS": "45"}):
+            self.assertEqual(poll.release_catalogue_days(), 45)
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(
+                poll.release_catalogue_days(), poll.DEFAULT_RELEASE_CATALOGUE_DAYS
+            )
+
+    def test_spotify_poll_skips_old_catalogue_releases(self):
+        def album(rid, date):
+            return {
+                "id": rid,
+                "name": rid,
+                "album_type": "single",
+                "release_date": date,
+                "external_urls": {"spotify": f"https://open.spotify.com/album/{rid}"},
+            }
+
+        response = SimpleNamespace(
+            ok=True,
+            json=lambda: {
+                "items": [album("old", "2020-01-01"), album("recent", "2026-10-01")]
+            },
+        )
+        artists = [{"id": "a", "name_en": "Artist", "spotify_id": "sid"}]
+        releases = []
+        with patch.dict(
+            os.environ, {"SPOTIFY_CLIENT_ID": "x", "SPOTIFY_CLIENT_SECRET": "y"}
+        ), patch.object(
+            poll, "get_spotify_access_token", return_value="token"
+        ), patch.object(poll.requests, "get", return_value=response):
+            new = poll.poll_spotify_releases(artists, releases, "2026-12-16")
+        self.assertEqual([r["id"] for r in releases], ["sp-recent"])
+        self.assertEqual(new, [])
+
 
 class NotificationTests(unittest.TestCase):
     def setUp(self):

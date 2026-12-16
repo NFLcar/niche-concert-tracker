@@ -3,7 +3,7 @@
 Cloud-native tracker for niche artists in Israel—runs 100% on **GitHub Actions** + **GitHub Pages** (no local computer needed) with **ntfy.sh push notifications**.
 
 ## Features
-- **Spotify Sync & New Releases:** Imports followed artists via Spotify API and checks daily for new singles/albums. Back-catalogue releases are added to the dashboard without firing old alerts (only releases from the last 14 days trigger push alerts).
+- **Spotify Sync & New Releases:** Imports followed artists via Spotify API and checks daily for new singles/albums. Releases from the last 90 days are kept for the dashboard; only the last 14 days trigger push alerts. The window can be changed with `RELEASE_CATALOGUE_DAYS`.
 - **Instagram Search + Flyer Vision OCR:** Searches public Instagram posts via Serper/Brave (`site:instagram.com`) and sends post text/images to **Gemini 3.5 Flash Lite** to extract date, city, venue, and ticket links.
 - **Israeli Ticketing Net:** Searches `tickchak.co.il`, `eventer.co.il`, `eventbuzz.co.il`, `go-show.co.il`, and `makore.co.il` using English + Hebrew names + aliases. Fetches ticketing pages and reads their structured event data / page text before asking Gemini to extract the show. Non-ticketing redirect URLs (e.g. Google redirects) are ignored.
 - **Safe Retries:** Results are only marked as "seen" after extraction succeeds, so a missing key or transient Gemini error is retried on the next run.
@@ -21,6 +21,7 @@ Cloud-native tracker for niche artists in Israel—runs 100% on **GitHub Actions
    - Optional repo variable: `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`)
 4. **Map your artists:** On the dashboard, open **Artists** and use **Edit** on a row or **+ Add artist**. You can paste an Instagram handle/profile URL and a Spotify artist ID/link; the site validates them and commits both `data/artists.json` and `docs/data/artists.json` to `main` in one commit.
    - The first time you save from the site, create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to this repository with **Contents: Read and write**, paste it into the collapsible **GitHub token settings** in the editor, and the dashboard remembers it in that browser's local storage. Use **Forget saved token** on a shared computer.
+   - To remove an artist, open **Edit** and use **Remove artist** → **Yes, delete**. It commits the removal to both artist JSON files; existing shows and songs stay in the data.
    - Spotify IDs must be 22-character artist IDs; Spotify links like `https://open.spotify.com/artist/...` are accepted and converted automatically.
    - `needs_mapping` is cleared automatically once an Instagram handle or Spotify ID is present.
 5. **Run it:** Go to **Actions -> Daily Concert & Release Poll -> Run workflow** to test immediately. The workflow runs unit tests before polling.

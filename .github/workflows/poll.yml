@@ -42,6 +42,7 @@ jobs:
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          RELEASE_CATALOGUE_DAYS: ${{ vars.RELEASE_CATALOGUE_DAYS }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
