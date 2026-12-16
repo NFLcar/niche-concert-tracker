@@ -135,6 +135,46 @@ class ReleaseWindowTests(unittest.TestCase):
         self.assertEqual(new, [])
 
 
+class EventQualityTests(unittest.TestCase):
+    def test_rejects_vague_undated_events(self):
+        zusha = {"title": "Zusha", "venue": "", "city": "Israel", "date": ""}
+        eitan = {
+            "title": "Eitan Katz - Live in Jerusalem",
+            "venue": "",
+            "city": "Jerusalem",
+            "date": "",
+        }
+        self.assertTrue(
+            poll.event_quality_issue(zusha, "Zusha", "ticketing", "https://eventer.co.il/x", "2026-12-16")
+        )
+        self.assertTrue(
+            poll.event_quality_issue(eitan, "Eitan Katz", "instagram", "https://instagram.com/reel/x/", "2026-12-16")
+        )
+
+    def test_accepts_dated_and_specific_events(self):
+        dated = {"title": "Show", "venue": "Haezor", "city": "Tel Aviv", "date": "2026-12-20"}
+        undated = {
+            "title": "Sholom - G-d of Me at Lightfest JLM",
+            "venue": "Lightfest JLM",
+            "city": "Jerusalem",
+            "date": "",
+        }
+        self.assertEqual(
+            poll.event_quality_issue(dated, "Artist", "ticketing", "https://tickchak.co.il/x", "2026-12-16"),
+            "",
+        )
+        self.assertEqual(
+            poll.event_quality_issue(undated, "Sholom", "instagram", "https://instagram.com/reel/x/", "2026-12-16"),
+            "",
+        )
+
+    def test_shortener_ticket_links_fall_back_to_source(self):
+        self.assertEqual(
+            poll.usable_ticket_url("https://vt.tiktok.com/ZSGLs5Ker/", "https://instagram.com/reel/x/"),
+            "https://instagram.com/reel/x/",
+        )
+
+
 class NotificationTests(unittest.TestCase):
     def setUp(self):
         self.artists = {

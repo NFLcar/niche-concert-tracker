@@ -36,6 +36,7 @@ python -m venv .venv
 With no API keys set, `poll.py` safely skips external checks and exits without modifying the "seen" state. Run `python src/poll.py --digest` to preview/test the weekly digest path.
 
 ## Notes
+- Extracted shows are checked for a date or a specific venue/title, and URL shortener ticket links fall back to the discovered source link. Vague extractions are skipped and logged rather than added to the dashboard.
 - The dashboard has two views: **Home** (next show, Upcoming/All scope, search) and **Artists** (A–Z list with search and a Needs mapping filter). The light/dark toggle saves your choice in that browser; without a saved choice, the site follows your system theme.
 - `data/state.json` stores extraction progress and is updated only by the poll workflow.
 - The daily poll runs at 08:00 Israel time; the digest runs Thursday at 09:00 Israel time.

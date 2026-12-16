@@ -39,6 +39,10 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 )
+URL_SHORTENERS = (
+    "t.co", "bit.ly", "tinyurl.com", "goo.gl", "ow.ly", "lnk.to",
+    "vt.tiktok.com", "vm.tiktok.com",
+)
 
 DEFAULT_NEW_RELEASE_DAYS = 14
 DEFAULT_DIGEST_RELEASE_DAYS = 30
@@ -216,8 +220,13 @@ def poll_instagram(artists: list[dict], state: dict, today_iso: str) -> list[tup
                 print(f"[IG WARN] extraction failed for {url}: {exc}")
                 continue
             seen_urls.add(url)
-            if extracted and (not extracted.get("date") or extracted["date"] >= today_iso):
-                found_events.append((artist, extracted, "instagram", url))
+            if not extracted or (extracted.get("date") and extracted["date"] < today_iso):
+                continue
+            reason = event_quality_issue(extracted, artist["name_en"], "instagram", url, today_iso)
+            if reason:
+                print(f"[IG SKIP] {url}: {reason}")
+                continue
+            found_events.append((artist, extracted, "instagram", url))
         time.sleep(0.5)
 
     state["seen_instagram_urls"] = sorted(seen_urls)[-2000:]
@@ -287,6 +296,9 @@ def usable_ticket_url(candidate: str, fallback: str = "") -> str:
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
             return fallback
+        host = (parsed.hostname or "").lower().rstrip(".")
+        if any(host == name or host.endswith("." + name) for name in URL_SHORTENERS):
+            return fallback
         resp = requests.get(
             url,
             headers={"User-Agent": USER_AGENT},
@@ -301,6 +313,38 @@ def usable_ticket_url(candidate: str, fallback: str = "") -> str:
     except requests.RequestException:
         return fallback
     return url
+
+
+def event_quality_issue(ext: dict, artist_name: str, source_type: str, source_url: str, today_iso: str) -> str:
+    """Return a rejection reason for vague/off-topic extractions, or '' when usable."""
+    title = str(ext.get("title") or "").strip()
+    venue = str(ext.get("venue") or "").strip()
+    city = str(ext.get("city") or "").strip()
+    date = str(ext.get("date") or "").strip()
+    artist = str(artist_name or "").strip()
+    name = artist.lower()
+    generic = bool(title) and title.lower() in {
+        name,
+        f"{name} live",
+        f"{name} - live",
+        f"{name} concert",
+    }
+    if source_type == "instagram" and not is_instagram_url(source_url):
+        return "instagram source mismatch"
+    if date:
+        released = _parse_iso_date(date)
+        today = _parse_iso_date(today_iso)
+        if released and today and (released - today).days > 365:
+            return "date too far in the future"
+    if not date and not venue and (not title or generic):
+        return "undated with no venue and a generic title"
+    if not date and not venue and title.lower().startswith(name) and (
+        "live in " in title.lower() or "concert" in title.lower()
+    ):
+        return "undated generic 'live in' title with no venue"
+    if not date and not venue and city.lower() in {"", "israel"} and generic:
+        return "undated generic location and title"
+    return ""
 
 
 def fetch_page_hints(url: str) -> str:
@@ -391,8 +435,13 @@ def poll_ticketing(artists: list[dict], state: dict, today_iso: str) -> list[tup
                 continue
 
             seen_urls.add(url)
-            if extracted and (not extracted.get("date") or extracted["date"] >= today_iso):
-                found_events.append((artist, extracted, "ticketing", url))
+            if not extracted or (extracted.get("date") and extracted["date"] < today_iso):
+                continue
+            reason = event_quality_issue(extracted, artist["name_en"], "ticketing", url, today_iso)
+            if reason:
+                print(f"[Search SKIP] {url}: {reason}")
+                continue
+            found_events.append((artist, extracted, "ticketing", url))
         time.sleep(0.5)
 
     state["seen_urls"] = sorted(seen_urls)[-2000:]
