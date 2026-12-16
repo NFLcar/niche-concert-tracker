@@ -317,33 +317,16 @@ def usable_ticket_url(candidate: str, fallback: str = "") -> str:
 
 def event_quality_issue(ext: dict, artist_name: str, source_type: str, source_url: str, today_iso: str) -> str:
     """Return a rejection reason for vague/off-topic extractions, or '' when usable."""
-    title = str(ext.get("title") or "").strip()
-    venue = str(ext.get("venue") or "").strip()
-    city = str(ext.get("city") or "").strip()
     date = str(ext.get("date") or "").strip()
-    artist = str(artist_name or "").strip()
-    name = artist.lower()
-    generic = bool(title) and title.lower() in {
-        name,
-        f"{name} live",
-        f"{name} - live",
-        f"{name} concert",
-    }
     if source_type == "instagram" and not is_instagram_url(source_url):
         return "instagram source mismatch"
-    if date:
-        released = _parse_iso_date(date)
-        today = _parse_iso_date(today_iso)
-        if released and today and (released - today).days > 365:
-            return "date too far in the future"
-    if not date and not venue and (not title or generic):
-        return "undated with no venue and a generic title"
-    if not date and not venue and title.lower().startswith(name) and (
-        "live in " in title.lower() or "concert" in title.lower()
-    ):
-        return "undated generic 'live in' title with no venue"
-    if not date and not venue and city.lower() in {"", "israel"} and generic:
-        return "undated generic location and title"
+    # Undated posts are almost always old announcements; wait for a real date.
+    if not date:
+        return "missing event date"
+    released = _parse_iso_date(date)
+    today = _parse_iso_date(today_iso)
+    if released and today and (released - today).days > 365:
+        return "date too far in the future"
     return ""
 
 

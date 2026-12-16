@@ -62,37 +62,5 @@
     "confidence": 0.95,
     "discovered_at": "2026-12-15T22:00:16.163811+00:00",
     "notified": true
-  },
-  {
-    "id": "aa43650b5424402c",
-    "artist_id": "israel-portnoy",
-    "artist_name": "Israel Portnoy",
-    "title": "Israel Portnoy - בהופעה אינטימית בירושלים",
-    "date": "",
-    "time": "",
-    "city": "ירושלים",
-    "venue": "",
-    "ticket_url": "https://www.eventer.co.il/pzgsf",
-    "source_type": "ticketing",
-    "source_url": "https://www.eventer.co.il/pzgsf",
-    "confidence": 0.8,
-    "discovered_at": "2026-12-15T22:00:16.163805+00:00",
-    "notified": true
-  },
-  {
-    "id": "370f3f90b4cb0f76",
-    "artist_id": "sholom",
-    "artist_name": "Sholom",
-    "title": "Sholom - “G-d of Me” at Lightfest JLM",
-    "date": "",
-    "time": "",
-    "city": "Jerusalem",
-    "venue": "Lightfest JLM",
-    "ticket_url": "https://www.instagram.com/reel/Dgw6ya9oIeq/",
-    "source_type": "instagram",
-    "source_url": "https://www.instagram.com/reel/Dgw6ya9oIeq/",
-    "confidence": 0.8,
-    "discovered_at": "2026-12-16T07:34:49.229717+00:00",
-    "notified": true
   }
 ]

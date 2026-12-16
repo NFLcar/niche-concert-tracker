@@ -151,7 +151,7 @@ class EventQualityTests(unittest.TestCase):
             poll.event_quality_issue(eitan, "Eitan Katz", "instagram", "https://instagram.com/reel/x/", "2026-12-16")
         )
 
-    def test_accepts_dated_and_specific_events(self):
+    def test_requires_date_even_for_specific_events(self):
         dated = {"title": "Show", "venue": "Haezor", "city": "Tel Aviv", "date": "2026-12-20"}
         undated = {
             "title": "Sholom - G-d of Me at Lightfest JLM",
@@ -165,7 +165,7 @@ class EventQualityTests(unittest.TestCase):
         )
         self.assertEqual(
             poll.event_quality_issue(undated, "Sholom", "instagram", "https://instagram.com/reel/x/", "2026-12-16"),
-            "",
+            "missing event date",
         )
 
     def test_shortener_ticket_links_fall_back_to_source(self):
