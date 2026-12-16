@@ -1,307 +1,1205 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#E8F0F1" id="themeColor" />
+  <meta name="description" content="A quiet radar for niche concerts and new songs." />
   <title>Niche Concert Tracker</title>
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem("nct_theme"); } catch (err) { /* private mode */ }
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Heebo:wght@400..900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --card-hover: #1d212a;
-      --border: #262b36;
-      --text: #eef1f6;
-      --muted: #9aa3b2;
-      --accent: #4ade80;
-      --accent-dim: rgba(74, 222, 128, 0.14);
-      --warn: #fbbf24;
-      --warn-dim: rgba(251, 191, 36, 0.15);
+      color-scheme: light;
+      --font-display: "Bricolage Grotesque", "Heebo", "Segoe UI", system-ui, sans-serif;
+      --font-hebrew: "Heebo", "Bricolage Grotesque", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --bg: #E8F0F1;
+      --surface: #FAF7EE;
+      --surface-hover: #F1EDE0;
+      --ink: #14213D;
+      --muted: #46566E;
+      --line: rgba(20, 33, 61, 0.16);
+      --line-strong: rgba(20, 33, 61, 0.34);
+      --rule: #14213D;
+      --paper-dots: rgba(20, 33, 61, 0.075);
+      --cobalt: #2743E0;
+      --cobalt-ink: #F7F4EC;
+      --coral: #F26B4E;
+      --coral-ink: #14213D;
+      --coral-text: #AE361F;
+      --marigold: #F4B942;
+      --marigold-ink: #14213D;
+      --link: #2743E0;
+      --focus: #C7351C;
+      --selection-bg: #F4B942;
+      --bill-bg: #2743E0;
+      --bill-ink: #F7F4EC;
+      --bill-muted: #DDE5FF;
+      --bill-border: #14213D;
+      --bill-shadow: #14213D;
+      --bill-sun: #F4B942;
+      --bill-ticket-bg: #F4B942;
+      --bill-ticket-hover: #FFCB61;
+      --bill-ticket-ink: #14213D;
+      --bill-cal-border: rgba(247, 244, 236, 0.58);
+      --bill-cal-bg: #1A2FAE;
+      --bill-cal-bg-hover: #243CCB;
+      --bill-focus: #F7F4EC;
+      --art-ink: #14213D;
+      --art-a: #F26B4E;
+      --art-b: #2743E0;
+      --art-c: #F4B942;
+      --primary-bg: #2743E0;
+      --primary-hover: #1C33C2;
+      --primary-ink: #F7F4EC;
+      --primary-border: #14213D;
+      --primary-shadow: #14213D;
+      --ok-bg: #DDF1E7;
+      --ok-ink: #0D5238;
+      --ok-border: #4FAE84;
+      --warn-bg: #FFF0C9;
+      --warn-ink: #5A3B00;
+      --warn-border: #D9A400;
+      --err-bg: #FFE3DC;
+      --err-ink: #8A2316;
+      --err-border: #D95B45;
+      --nav-bg: #14213D;
+      --nav-muted: rgba(247, 244, 236, 0.74);
+      --nav-active: #F4B942;
+      --nav-border: #14213D;
+      --header-bg: rgba(232, 240, 241, 0.95);
+      --dock-bg: #E8F0F1;
+      --scrim: rgba(9, 16, 32, 0.62);
+      --shadow-color: rgba(20, 33, 61, 0.22);
+      --dialog-shadow: #14213D;
+      --toast-shadow: 0 16px 36px rgba(20, 33, 61, 0.26);
     }
-    * { box-sizing: border-box; }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0E1628;
+      --surface: #17243E;
+      --surface-hover: #1E2E4D;
+      --ink: #F4F1E8;
+      --muted: #A9B6CC;
+      --line: rgba(244, 241, 232, 0.14);
+      --line-strong: rgba(244, 241, 232, 0.34);
+      --rule: rgba(244, 241, 232, 0.38);
+      --paper-dots: rgba(244, 241, 232, 0.045);
+      --cobalt: #2A43DB;
+      --cobalt-ink: #F7F4EC;
+      --coral: #FF7A5C;
+      --coral-ink: #14213D;
+      --coral-text: #FF9B83;
+      --marigold: #F6C453;
+      --marigold-ink: #14213D;
+      --link: #A9B9FF;
+      --focus: #F6C453;
+      --selection-bg: #F6C453;
+      --bill-bg: #2A43DB;
+      --bill-ink: #F7F4EC;
+      --bill-muted: #DCE4FF;
+      --bill-border: #F4F1E8;
+      --bill-shadow: #F6C453;
+      --bill-sun: #F6C453;
+      --bill-ticket-bg: #F6C453;
+      --bill-ticket-hover: #FFD776;
+      --bill-ticket-ink: #14213D;
+      --bill-cal-border: rgba(247, 244, 236, 0.62);
+      --bill-cal-bg: #1C32B8;
+      --bill-cal-bg-hover: #2944D8;
+      --bill-focus: #F7F4EC;
+      --art-ink: #14213D;
+      --art-a: #FF7A5C;
+      --art-b: #3D57F2;
+      --art-c: #F6C453;
+      --primary-bg: #2A43DB;
+      --primary-hover: #3C56EE;
+      --primary-ink: #FFFFFF;
+      --primary-border: #F4F1E8;
+      --primary-shadow: #F6C453;
+      --ok-bg: #123326;
+      --ok-ink: #A7EBCB;
+      --ok-border: #2F8A64;
+      --warn-bg: #3B3118;
+      --warn-ink: #FFE1A1;
+      --warn-border: #B88A1D;
+      --err-bg: #3E1D1C;
+      --err-ink: #FFC1B4;
+      --err-border: #FF7A5C;
+      --nav-bg: #080F1D;
+      --nav-muted: rgba(244, 241, 232, 0.7);
+      --nav-active: #F6C453;
+      --nav-border: rgba(244, 241, 232, 0.14);
+      --header-bg: rgba(14, 22, 40, 0.95);
+      --dock-bg: #0E1628;
+      --scrim: rgba(3, 7, 15, 0.72);
+      --shadow-color: rgba(0, 0, 0, 0.42);
+      --dialog-shadow: #F6C453;
+      --toast-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+    html.modal-open, html.modal-open body { overflow: hidden; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--paper-dots) 0.75px, transparent 0.85px);
+      background-size: 16px 16px;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 16px;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      padding-bottom: calc(66px + var(--safe-b));
     }
-    header {
-      padding: 20px 16px 12px;
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+    svg { display: block; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--link); }
+    ::selection { background: var(--selection-bg); color: #14213D; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .subtitle { color: var(--muted); font-size: 0.82rem; margin-top: 2px; min-height: 1.2em; }
-    .ics-btn {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 7px 12px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      white-space: nowrap;
+    .skip-link {
+      position: absolute; left: 12px; top: -100px; z-index: 200;
+      padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--bg);
+      font-weight: 800; text-decoration: none;
     }
-    .ics-btn:hover { background: rgba(74, 222, 128, 0.22); }
-    .container { max-width: 820px; margin: 0 auto; padding: 0 16px 48px; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      flex-wrap: wrap;
+    .skip-link:focus { top: calc(12px + var(--safe-t)); }
+    .he-run { font-family: var(--font-hebrew); unicode-bidi: isolate; }
+    .icon { width: 20px; height: 20px; flex: 0 0 auto; }
+    .icon-sm { width: 16px; height: 16px; flex: 0 0 auto; }
+    .icon-xs { width: 14px; height: 14px; flex: 0 0 auto; }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--header-bg);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--rule);
+      padding-top: var(--safe-t);
     }
-    .tab {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 600;
+    .header-inner {
+      max-width: 1180px; margin: 0 auto; padding: 10px 16px;
+      display: flex; align-items: center; gap: 12px;
     }
-    .tab:hover { color: var(--text); }
-    .tab.active {
-      background: var(--card);
-      color: var(--text);
-      border-color: var(--border);
+    .wordmark {
+      appearance: none; border: 0; background: none; color: var(--ink);
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      min-height: 44px; padding: 2px 0; margin: 0 4px 0 0; cursor: pointer;
+      font-family: var(--font-display); font-weight: 800; font-size: 1.16rem;
+      line-height: 0.87; letter-spacing: -0.04em; text-align: left;
     }
-    .notice {
-      background: var(--warn-dim);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: var(--warn);
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
+    .wordmark-dot { color: var(--coral-text); }
+    .header-summary {
+      display: none; margin: 0; color: var(--muted); font-size: 0.74rem;
+      font-weight: 600; line-height: 1.3; max-width: 230px;
     }
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
+    .top-nav { display: none; margin-left: auto; align-items: center; gap: 4px; }
+    .top-nav-link {
+      appearance: none; border: 2px solid transparent; background: transparent; color: var(--ink);
+      min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+      font-size: 0.86rem; font-weight: 800; white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
-    input[type="search"], select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.92rem;
-      flex: 1;
-      min-width: 180px;
+    .top-nav-link:hover { background: var(--surface); }
+    .top-nav-link.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .header-search { display: none; }
+    .header-search, .theme-toggle {
+      appearance: none; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 0 12px; font-size: 0.8rem; font-weight: 800; color: var(--ink);
+      border: 2px solid var(--rule); background: transparent; white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
-    input[type="search"]:focus, select:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
+    .header-search:hover, .theme-toggle:hover { background: var(--surface); }
+    .header-search { display: none; }
+    .header-search[aria-expanded="true"] {
+      background: var(--marigold); color: var(--marigold-ink); border-color: var(--rule);
     }
-    .grid { display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px 16px;
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+
+    /* Main + footer */
+    .site-main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 36px; }
+    .view { outline: none; }
+    .view h1:focus, .view h2:focus { outline: none; }
+    .view-artists { max-width: 880px; margin: 0 auto; padding-bottom: 76px; }
+    .site-footer { border-top: 2px solid var(--rule); background: var(--surface); }
+    .footer-inner {
+      max-width: 1180px; margin: 0 auto; padding: 20px 16px 24px;
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .card:hover { background: var(--card-hover); }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+    .footer-note { margin: 0; color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+    .footer-brand { color: var(--ink); font-weight: 800; letter-spacing: -0.02em; }
+    .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+    .footer-link {
+      display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+      color: var(--ink); font-size: 0.8rem; font-weight: 800; text-decoration: underline;
+      text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 4px;
     }
-    .artist { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
-    .meta { color: var(--muted); font-size: 0.88rem; margin-top: 4px; overflow-wrap: anywhere; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .badge {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-dim);
-      color: var(--accent);
-      white-space: nowrap;
+    .footer-link:hover { color: var(--link); }
+
+    /* Mobile bottom navigation + artist dock */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--nav-bg); border-top: 2px solid var(--nav-border);
+      padding: 0 10px var(--safe-b);
+      box-shadow: 0 -8px 24px var(--shadow-color);
     }
-    .badge.warn { background: var(--warn-dim); color: var(--warn); }
-    .links { margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
-    .links a, .meta a { color: var(--accent); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
-    .links a:hover, .meta a:hover { text-decoration: underline; }
-    .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+    .bottom-nav-item {
+      position: relative; appearance: none; border: 0; background: transparent;
+      min-height: 58px; padding: 6px 0 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: var(--nav-muted); font-size: 0.74rem; font-weight: 700;
+      transition: color 0.16s ease;
+    }
+    .bottom-nav-item:hover { color: var(--nav-active); }
+    .bottom-nav-item.active { color: var(--nav-active); }
+    .bottom-nav-item.active::before {
+      content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px;
+      background: var(--nav-active); border-radius: 0 0 4px 4px;
+    }
+    .bottom-nav-item:focus-visible { outline-color: var(--nav-active); outline-offset: -4px; }
+    .add-dock {
+      position: fixed; left: 0; right: 0; bottom: calc(62px + var(--safe-b)); z-index: 45;
+      padding: 10px 16px; background: var(--dock-bg); border-top: 1.5px solid var(--line);
+    }
+    .add-dock .btn { width: 100%; }
+
+    /* Shared buttons, notices, empty + loading states */
     .btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+      border: 2px solid var(--rule); background: var(--surface); color: var(--ink);
+      font-size: 0.88rem; font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none;
+      white-space: nowrap; transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
     }
-    .btn:hover { background: var(--card-hover); }
-    .btn.primary {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: var(--accent);
+    .btn:hover { background: var(--ink); color: var(--bg); }
+    .btn:disabled { opacity: 0.62; cursor: wait; transform: none; box-shadow: none; }
+    .btn-primary {
+      background: var(--primary-bg); color: var(--primary-ink); border-color: var(--primary-border);
+      box-shadow: 3px 3px 0 var(--primary-shadow);
     }
-    .btn.primary:hover { background: rgba(74, 222, 128, 0.22); }
-    .btn.small { padding: 5px 10px; font-size: 0.78rem; }
-    .btn:disabled { opacity: 0.55; cursor: wait; }
-    .notice.success {
-      background: rgba(74, 222, 128, 0.12);
-      border-color: rgba(74, 222, 128, 0.4);
-      color: var(--accent);
+    .btn-primary:hover { background: var(--primary-hover); color: var(--primary-ink); border-color: var(--primary-border); }
+    .btn-outline { background: transparent; }
+    .btn-outline:hover { background: var(--ink); color: var(--bg); }
+    .btn-ghost { background: transparent; border-color: transparent; }
+    .btn-ghost:hover { background: var(--surface-hover); color: var(--ink); }
+    .notice {
+      position: fixed; left: 50%; bottom: calc(144px + var(--safe-b)); transform: translateX(-50%);
+      z-index: 90; width: min(calc(100vw - 32px), 520px); margin: 0;
+      padding: 12px 15px; border-radius: 14px; border: 2px solid var(--warn-border);
+      background: var(--warn-bg); color: var(--warn-ink); box-shadow: var(--toast-shadow);
+      font-size: 0.84rem; font-weight: 600; line-height: 1.42;
     }
-    dialog {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0;
-      width: min(92vw, 520px);
-      max-height: 90vh;
-      overflow: auto;
+    .notice.success { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-ink); }
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 24px 18px; text-align: center; color: var(--muted);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    .dialog-body { padding: 18px 18px 8px; }
-    .dialog-body h2 { margin: 0 0 4px; font-size: 1.1rem; }
-    .hint { color: var(--muted); font-size: 0.8rem; margin: 0 0 12px; }
-    .hint code { color: var(--text); }
-    .form-grid { display: grid; gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
-    .field input, .field select {
-      width: 100%;
-      min-width: 0;
-      flex: none;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font: inherit;
-      font-size: 0.9rem;
+    .empty-state strong {
+      color: var(--ink); font-family: var(--font-display); font-size: 1.02rem;
+      font-weight: 800; letter-spacing: -0.015em; line-height: 1.25;
     }
-    .field input:focus, .field select:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
+    .empty-state p { margin: 0; max-width: 38ch; font-size: 0.83rem; line-height: 1.45; }
+    .empty-state .btn { margin-top: 10px; }
+    .loading-state { padding: 20px 4px; color: var(--muted); font-size: 0.84rem; font-weight: 600; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0;
+      color: var(--muted); font-size: 0.7rem; font-weight: 800;
+      letter-spacing: 0.12em; line-height: 1.3; text-transform: uppercase;
     }
+    .text-btn {
+      appearance: none; border: 0; background: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 2px;
+      color: var(--link); font-size: 0.8rem; font-weight: 800; white-space: nowrap;
+    }
+    .text-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .search-field { position: relative; flex: 1 1 160px; min-width: 0; }
+    .search-field > .search-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; color: var(--muted); pointer-events: none;
+    }
+    .search-field input {
+      width: 100%; height: 50px; padding: 0 16px 0 42px; margin: 0;
+      appearance: none; -webkit-appearance: none;
+      background: var(--surface); color: var(--ink); border: 2px solid var(--rule); border-radius: 14px;
+      font-size: 1rem; font-weight: 500; line-height: 1.2;
+    }
+    .search-field input::-webkit-search-cancel-button,
+    .search-field input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+    .search-field input::placeholder { color: var(--muted); opacity: 0.86; }
+    .search-field input:focus { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--ink); }
+    .search-clear {
+      position: absolute; top: 3px; right: 3px; bottom: 3px; min-height: 44px; padding: 0 10px;
+      appearance: none; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+      color: var(--link); font-size: 0.76rem; font-weight: 800;
+    }
+    .search-clear:hover { background: var(--surface-hover); }
+    .search-field.has-clear input { padding-right: 64px; }
+
+    /* View headings + Upcoming / All switch */
+    .view-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px 16px; margin-bottom: 18px;
+    }
+    .view-head h1 {
+      margin: 4px 0 0; font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(1.95rem, 8vw, 3.2rem); line-height: 0.9; letter-spacing: -0.05em;
+    }
+    .scope-switch {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px; flex: 0 0 auto;
+      background: var(--surface); border: 2px solid var(--rule); border-radius: 999px;
+    }
+    .scope-btn {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      min-height: 44px; min-width: 44px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+      font-size: 0.8rem; font-weight: 800; line-height: 1; white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .scope-btn:hover { color: var(--ink); }
+    .scope-btn.active { background: var(--ink); color: var(--bg); }
+
+    /* Home search */
+    .search-panel { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .search-close {
+      appearance: none; flex: 0 0 48px; width: 48px; height: 48px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      background: var(--surface); color: var(--ink); border: 2px solid var(--rule); border-radius: 14px;
+    }
+    .search-close:hover { background: var(--ink); color: var(--bg); }
+
+    /* Home layout */
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; align-items: start; }
+    .home-grid.no-focal { grid-template-columns: minmax(0, 1fr); }
+    .home-grid.no-focal .home-primary { display: none; }
+    .home-secondary { min-width: 0; }
+    .shows-section { margin-bottom: 28px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 0 0 10px; min-height: 44px;
+    }
+    .section-head h2 {
+      margin: 0; font-family: var(--font-display); font-size: 1.24rem; font-weight: 800;
+      line-height: 1.1; letter-spacing: -0.03em;
+    }
+    .section-meta { color: var(--muted); font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+
+    /* Next-show gig bill */
+    .eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--coral);
+      box-shadow: 0 0 0 3px var(--line); flex: 0 0 auto;
+    }
+    .next-when { color: var(--coral-text); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+    .gig-bill {
+      position: relative; isolation: isolate; overflow: hidden;
+      background: var(--bill-bg); color: var(--bill-ink);
+      border: 2px solid var(--bill-border); border-radius: 22px; padding: 18px;
+      box-shadow: 6px 6px 0 var(--bill-shadow);
+    }
+    .bill-sun {
+      position: absolute; z-index: 0; right: -46px; bottom: -58px;
+      width: 142px; height: 142px; border-radius: 50%; background: var(--bill-sun);
+      pointer-events: none;
+    }
+    .bill-sun::after {
+      content: ""; position: absolute; inset: 18px; border-radius: 50%;
+      border: 2px solid rgba(20, 33, 61, 0.22);
+    }
+    .bill-top {
+      position: relative; z-index: 1; display: grid; grid-template-columns: 78px minmax(0, 1fr);
+      gap: 14px; align-items: start;
+    }
+    .bill-date {
+      width: 78px; min-height: 104px; padding: 8px 4px; border-radius: 14px;
+      background: var(--coral); color: var(--coral-ink); border: 2px solid var(--coral-ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; line-height: 1;
+    }
+    .bill-weekday { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .bill-day {
+      display: block; margin: 3px 0 2px; font-family: var(--font-display);
+      font-size: 2.85rem; font-weight: 800; line-height: 0.86; letter-spacing: -0.06em;
+    }
+    .bill-day.bill-tba { font-size: 1.55rem; letter-spacing: -0.02em; margin: 9px 0 8px; }
+    .bill-month { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+    .bill-info { min-width: 0; }
+    .bill-artist {
+      margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 8.6vw, 2.25rem);
+      font-weight: 800; line-height: 0.93; letter-spacing: -0.045em; overflow-wrap: anywhere;
+    }
+    .bill-title {
+      margin: 9px 0 0; font-size: 0.94rem; font-weight: 600; line-height: 1.35;
+      color: var(--bill-ink); overflow-wrap: anywhere;
+    }
+    .bill-meta { margin: 9px 0 0; display: grid; gap: 4px; }
+    .bill-meta-item {
+      display: flex; align-items: flex-start; gap: 6px; color: var(--bill-muted);
+      font-size: 0.78rem; font-weight: 600; line-height: 1.35;
+    }
+    .bill-meta-item .icon-xs { margin-top: 1px; }
+    .bill-meta-item span { min-width: 0; overflow-wrap: anywhere; }
+    .bill-actions {
+      position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;
+    }
+    .btn-tickets, .btn-calendar {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 50px; border-radius: 12px; text-decoration: none; font-weight: 800; line-height: 1.15;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .btn-tickets {
+      flex: 1 1 150px; padding: 0 18px; font-size: 0.98rem; letter-spacing: 0.01em;
+      background: var(--bill-ticket-bg); color: var(--bill-ticket-ink); border: 2px solid var(--bill-ticket-ink);
+    }
+    .btn-tickets:hover { background: var(--bill-ticket-hover); transform: translateY(-1px); }
+    .btn-calendar {
+      flex: 0 1 auto; padding: 0 14px; font-size: 0.82rem;
+      background: var(--bill-cal-bg); color: var(--bill-ink); border: 1.5px solid var(--bill-cal-border);
+    }
+    .btn-calendar:hover { background: var(--bill-cal-bg-hover); }
+    .btn-tickets:focus-visible, .btn-calendar:focus-visible { outline: 3px solid var(--bill-focus); outline-offset: 3px; }
+
+    /* Compact show rows */
+    .show-list {
+      background: var(--surface); border: 2px solid var(--rule); border-radius: 16px; overflow: hidden;
+    }
+    .show-list.is-empty { background: transparent; border-style: dashed; border-color: var(--line-strong); }
+    .show-row {
+      display: grid; grid-template-columns: 46px minmax(0, 1fr) 20px; align-items: center; gap: 12px;
+      padding: 13px 14px; border-top: 1.5px solid var(--line); color: var(--ink); text-decoration: none;
+      transition: background 0.16s ease;
+    }
+    .show-row:first-child { border-top: 0; }
+    .show-row.is-static { grid-template-columns: 46px minmax(0, 1fr); }
+    a.show-row:hover { background: var(--surface-hover); }
+    a.show-row:focus-visible { outline-offset: -4px; border-radius: 12px; }
+    .row-date {
+      display: flex; flex-direction: column; align-items: flex-start; line-height: 1;
+      color: var(--link); padding: 2px 0;
+    }
+    .row-month { font-size: 0.67rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
+    .row-day {
+      font-family: var(--font-display); font-size: 1.52rem; font-weight: 800;
+      line-height: 1.05; letter-spacing: -0.045em; color: var(--ink); margin-top: 2px;
+    }
+    .row-year { margin-top: 2px; color: var(--muted); font-size: 0.64rem; font-weight: 700; }
+    .row-date.is-tba .row-day { font-size: 0.88rem; letter-spacing: 0.01em; margin: 5px 0 3px; }
+    .row-main { min-width: 0; }
+    .row-artist {
+      margin: 0; font-family: var(--font-display); font-size: 0.99rem; font-weight: 800;
+      line-height: 1.22; letter-spacing: -0.018em; overflow-wrap: anywhere;
+    }
+    .row-title { margin: 3px 0 0; font-size: 0.83rem; font-weight: 500; line-height: 1.36; color: var(--ink); overflow-wrap: anywhere; }
+    .row-meta {
+      margin: 5px 0 0; display: flex; flex-wrap: wrap; gap: 2px 10px;
+      color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.35;
+    }
+    .row-meta span { overflow-wrap: anywhere; }
+    .row-arrow { color: var(--link); }
+    .is-past .row-artist, .is-past .row-day { color: var(--muted); }
+    .is-past .row-title, .is-past .row-meta, .is-past .row-date { opacity: 0.82; }
+    .is-past .row-arrow { color: var(--muted); }
+    .past-tag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+      border: 1px solid var(--line-strong); color: var(--muted); font-size: 0.62rem;
+      font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 0.15em;
+    }
+    .list-divider {
+      display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+      background: var(--bg); border-top: 2px solid var(--rule); border-bottom: 1.5px solid var(--line);
+      color: var(--muted); font-size: 0.67rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .list-divider:first-child { border-top: 0; }
+    .list-divider + .show-row { border-top: 0; }
+
+    /* New songs shelf */
+    .release-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .release-card {
+      display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0;
+      padding: 11px; background: var(--surface); color: var(--ink); text-decoration: none;
+      border: 2px solid var(--rule); border-radius: 16px;
+    }
+    a.release-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    a.release-card:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--rule); }
+    .release-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 11px; }
+    .release-art {
+      position: relative; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 10px;
+      border: 2px solid var(--art-ink); overflow: hidden; background: var(--art-a);
+    }
+    .release-art.art-b { background: var(--art-b); }
+    .release-art.art-c { background: var(--art-c); }
+    .release-art::before {
+      content: ""; position: absolute; top: 50%; right: -8px; width: 34px; height: 34px;
+      transform: translateY(-50%); border-radius: 50%; border: 2px solid var(--art-ink);
+      background: radial-gradient(circle at 50% 50%, #14213D 0 3px, #F7F4EC 3.5px 6px, #14213D 6.5px 100%);
+    }
+    .release-art.art-b::before {
+      background: radial-gradient(circle at 50% 50%, #14213D 0 3px, #F4B942 3.5px 6px, #F7F4EC 6.5px 100%);
+    }
+    .release-arrow { color: var(--muted); padding: 2px; }
+    a.release-card:hover .release-arrow { color: var(--link); }
+    .release-kind-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-bottom: 4px; }
+    .release-kind {
+      color: var(--coral-text); font-size: 0.64rem; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .release-date { color: var(--muted); font-size: 0.67rem; font-weight: 600; line-height: 1.3; }
+    .release-title {
+      margin: 0; font-family: var(--font-display); font-size: 0.93rem; font-weight: 800;
+      line-height: 1.22; letter-spacing: -0.015em; overflow-wrap: anywhere;
+    }
+    .release-artist { margin: 5px 0 0; color: var(--muted); font-size: 0.76rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+
+    /* Compact release results (search) */
+    .release-list { background: var(--surface); border: 2px solid var(--rule); border-radius: 16px; overflow: hidden; }
+    .release-row {
+      display: grid; grid-template-columns: 42px minmax(0, 1fr) 20px; align-items: center; gap: 12px;
+      padding: 12px 14px; border-top: 1.5px solid var(--line); color: var(--ink); text-decoration: none;
+      transition: background 0.16s ease;
+    }
+    .release-row:first-child { border-top: 0; }
+    .release-row.is-static { grid-template-columns: 42px minmax(0, 1fr); }
+    a.release-row:hover { background: var(--surface-hover); }
+    .release-row .release-art { width: 42px; height: 42px; flex-basis: 42px; border-radius: 9px; }
+    .release-row .release-art::before { width: 30px; height: 30px; right: -7px; }
+    .release-row-title {
+      margin: 0; font-family: var(--font-display); font-size: 0.95rem; font-weight: 800;
+      line-height: 1.24; letter-spacing: -0.015em; overflow-wrap: anywhere;
+    }
+    .release-row-meta { margin: 3px 0 0; color: var(--muted); font-size: 0.76rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+
+    /* Home search results */
+    .results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 14px; }
+    .results-summary { margin: 0; color: var(--muted); font-size: 0.8rem; font-weight: 600; line-height: 1.4; }
+    .results-group { margin-bottom: 26px; }
+    .results-group:last-child { margin-bottom: 0; }
+    .search-empty {
+      background: var(--surface); border: 2px dashed var(--line-strong); border-radius: 16px;
+    }
+
+    /* Artists view */
+    .artists-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px;
+    }
+    .artists-head h1 {
+      margin: 4px 0 0; font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(1.95rem, 8vw, 3.2rem); line-height: 0.9; letter-spacing: -0.05em;
+    }
+    #addArtistDesktopBtn { display: none; flex: 0 0 auto; }
+    .artists-tools { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-bottom: 10px; }
+    .artists-tools .search-field { flex: 1 1 160px; }
+    .filter-chip {
+      appearance: none; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 50px; padding: 0 13px; border-radius: 14px; border: 2px solid var(--rule);
+      background: var(--surface); color: var(--ink); cursor: pointer;
+      font-size: 0.8rem; font-weight: 800; white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .filter-chip:hover { background: var(--surface-hover); }
+    .chip-count {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px;
+      padding: 0 7px; border-radius: 999px; border: 1.5px solid var(--warn-border);
+      background: var(--warn-bg); color: var(--warn-ink); font-size: 0.72rem; font-weight: 800; line-height: 1;
+    }
+    .filter-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .filter-chip[aria-pressed="true"] .chip-count {
+      background: var(--marigold); color: var(--marigold-ink); border-color: var(--marigold-ink);
+    }
+    .result-meta { margin: 0 2px 12px; color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.4; }
+    .artist-list { display: flex; flex-direction: column; gap: 10px; }
+    .artist-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 12px;
+      padding: 11px 12px 11px 14px; background: var(--surface);
+      border: 2px solid var(--rule); border-radius: 16px;
+    }
+    .artist-main { grid-column: 1; grid-row: 1; min-width: 0; align-self: center; }
+    .artist-name {
+      margin: 0; font-family: var(--font-display); font-size: 1.02rem; font-weight: 800;
+      line-height: 1.2; letter-spacing: -0.018em; overflow-wrap: anywhere;
+    }
+    .artist-hebrew {
+      margin: 2px 0 0; color: var(--muted); font-family: var(--font-hebrew);
+      font-size: 0.82rem; font-weight: 500; line-height: 1.35;
+    }
+    .artist-badges { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    .status-pill, .alert-pill {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 25px; padding: 2px 9px;
+      border-radius: 999px; border: 1.5px solid var(--line-strong);
+      font-size: 0.7rem; font-weight: 700; line-height: 1.25; white-space: nowrap;
+    }
+    .status-pill.is-mapped { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+    .status-pill.is-unmapped { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+    .alert-pill { background: transparent; color: var(--muted); }
+    .edit-btn {
+      grid-column: 2; grid-row: 1 / span 2; align-self: center;
+      min-height: 46px; min-width: 72px; padding: 0 13px; font-size: 0.8rem; border-radius: 12px; background: transparent;
+    }
+    .edit-btn:hover { background: var(--ink); color: var(--bg); }
+    .artists-empty {
+      margin-top: 2px; background: var(--surface); border: 2px dashed var(--line-strong); border-radius: 16px;
+    }
+
+    /* Focus visibility on dark filled pills */
+    .top-nav-link.active:focus-visible, .scope-btn.active:focus-visible, .btn-primary:focus-visible {
+      outline-color: var(--focus);
+    }
+
+    /* Artist editor sheet */
+    .artist-dialog {
+      width: min(94vw, 600px); max-width: 600px; max-height: min(88vh, 88dvh, 860px);
+      margin: auto; padding: 0; overflow: hidden;
+      background: var(--surface); color: var(--ink);
+      border: 2px solid var(--rule); border-radius: 22px;
+      box-shadow: 8px 8px 0 var(--dialog-shadow);
+    }
+    .artist-dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+    .artist-dialog[open] { display: flex; flex-direction: column; }
+    .artist-dialog form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    .sheet-head {
+      flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 18px 20px 12px; border-bottom: 1.5px solid var(--line); background: var(--surface);
+    }
+    .sheet-head > div { min-width: 0; }
+    .sheet-head .kicker { color: var(--coral-text); margin-bottom: 4px; }
+    .sheet-title {
+      margin: 0; font-family: var(--font-display); font-size: 1.55rem; font-weight: 800;
+      line-height: 1.05; letter-spacing: -0.035em; overflow-wrap: anywhere; outline: none;
+    }
+    .sheet-sub { margin: 5px 0 0; color: var(--muted); font-size: 0.75rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+    .icon-close {
+      appearance: none; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; margin-top: -2px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      color: var(--ink); background: transparent; border: 2px solid var(--rule); border-radius: 50%;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .icon-close:hover { background: var(--ink); color: var(--bg); }
+    .icon-close:disabled { opacity: 0.5; cursor: wait; }
+    .form-notice {
+      position: static; left: auto; right: auto; bottom: auto; transform: none;
+      width: auto; margin: 0; padding: 11px 20px; border-radius: 0; border-width: 2px 0 0;
+      box-shadow: none; z-index: auto; font-size: 0.8rem;
+    }
+    .sheet-scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; padding: 0 20px 20px;
+    }
+    .sheet-footer {
+      flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: 10px;
+      padding: 12px 20px 14px; background: var(--surface); border-top: 2px solid var(--rule);
+    }
+    .form-grid { display: grid; gap: 15px; padding-top: 14px; }
+    .form-section-label {
+      margin: 0; color: var(--coral-text); font-size: 0.67rem; font-weight: 800;
+      letter-spacing: 0.13em; line-height: 1.3; text-transform: uppercase;
+    }
+    .form-section-label:not(:first-child) { margin-top: 2px; }
+    .form-divider { height: 1.5px; background: var(--line); margin: 1px 0; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+    .field-label {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0;
+      color: var(--ink); font-size: 0.81rem; font-weight: 800; line-height: 1.3; letter-spacing: 0.005em;
+    }
+    .field-optional {
+      color: var(--muted); font-size: 0.64rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+    }
+    .field input {
+      width: 100%; min-width: 0; height: 48px; margin: 0; padding: 0 13px;
+      appearance: none; -webkit-appearance: none;
+      background: var(--bg); color: var(--ink); border: 2px solid var(--line-strong); border-radius: 12px;
+      font: inherit; font-size: 1rem; font-weight: 500; line-height: 1.2;
+    }
+    .field input::placeholder { color: var(--muted); opacity: 0.76; }
+    .field input:hover { border-color: var(--ink); }
+    .field input:focus { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--ink); }
+    .field input[aria-invalid="true"] { border-color: var(--err-border); }
+    .field-hint { margin: 0; color: var(--muted); font-size: 0.73rem; font-weight: 500; line-height: 1.38; }
+    .field-error {
+      margin: 0; display: flex; align-items: flex-start; gap: 6px;
+      color: var(--err-ink); font-size: 0.76rem; font-weight: 700; line-height: 1.38;
+    }
+    .field-error .icon-xs { margin-top: 2px; }
+
+    /* Alert mode segmented control */
+    .alert-field legend { margin-bottom: 6px; }
+    .segmented {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+      padding: 4px; background: var(--bg); border: 2px solid var(--rule); border-radius: 14px;
+    }
+    .seg-btn {
+      appearance: none; min-width: 0; min-height: 58px; padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--muted);
+      cursor: pointer; text-align: center; line-height: 1.2;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .seg-btn:hover { background: var(--surface); color: var(--ink); }
+    .seg-title { font-size: 0.82rem; font-weight: 800; }
+    .seg-sub { font-size: 0.64rem; font-weight: 600; opacity: 0.86; }
+    .seg-btn.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .seg-btn.is-active .seg-sub { opacity: 0.8; }
+    .seg-btn.is-active:hover { background: var(--ink); color: var(--bg); }
+
+    /* GitHub token settings */
     .token-box {
-      margin-top: 14px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      font-size: 0.84rem;
-      color: var(--muted);
+      margin-top: 18px; background: var(--bg); border: 2px solid var(--rule);
+      border-radius: 14px; overflow: hidden;
     }
-    .token-box summary { cursor: pointer; font-weight: 600; color: var(--text); }
-    .token-box .hint { margin-top: 8px; }
-    .token-box a, .hint a { color: var(--accent); }
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 12px 18px 18px;
-      flex-wrap: wrap;
+    .token-box summary {
+      list-style: none; display: flex; align-items: center; gap: 10px; min-height: 54px;
+      padding: 8px 13px; cursor: pointer; color: var(--ink); user-select: none;
     }
-    #artistFormError { margin-bottom: 10px; font-size: 0.85rem; }
-    @media (max-width: 520px) {
-      .card-top { flex-direction: column; }
-      .badges { justify-content: flex-start; }
+    .token-box summary::-webkit-details-marker { display: none; }
+    .token-box summary:hover { background: var(--surface-hover); }
+    .token-summary-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .token-summary-title { font-size: 0.82rem; font-weight: 800; line-height: 1.25; }
+    .token-status { color: var(--muted); font-size: 0.69rem; font-weight: 600; line-height: 1.3; }
+    .token-chevron { color: var(--muted); transition: transform 0.18s ease; }
+    .token-box[open] .token-chevron { transform: rotate(180deg); }
+    .token-content { display: grid; gap: 10px; padding: 2px 13px 13px; }
+    .token-box .hint { margin: 0; color: var(--muted); font-size: 0.75rem; font-weight: 500; line-height: 1.5; }
+    .token-box .hint strong { color: var(--ink); }
+    .token-box .hint a { color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .token-box .hint code {
+      padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font-family: var(--font-mono);
+      font-size: 0.7rem; overflow-wrap: anywhere;
+    }
+    .token-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .token-note { margin: 0; color: var(--muted); font-size: 0.68rem; font-weight: 600; line-height: 1.35; }
+    .token-forget { min-height: 44px; padding: 0 10px; color: var(--link); font-size: 0.75rem; }
+
+    .noscript {
+      margin: 16px; padding: 14px; border: 2px solid var(--warn-border);
+      border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink);
+      font-size: 0.86rem; font-weight: 600;
+    }
+
+    /* Mobile sheets: full-screen editor above the keyboard/safe area */
+    @media (max-width: 639px) {
+      .artist-dialog {
+        inset: 0; margin: 0; width: 100vw; max-width: 100vw;
+        height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh;
+        border: 0; border-radius: 0; box-shadow: none; background: var(--surface);
+      }
+      .sheet-head { padding: calc(14px + var(--safe-t)) 16px 11px; }
+      .sheet-title { font-size: 1.45rem; }
+      .sheet-scroll { padding: 0 16px 18px; }
+      .sheet-footer { padding: 10px 16px calc(10px + var(--safe-b)); gap: 8px; }
+      .sheet-footer .btn { min-height: 50px; }
+      .sheet-footer .btn-ghost { flex: 0 0 auto; min-width: 96px; padding: 0 14px; }
+      .sheet-footer .btn-primary { flex: 1 1 auto; }
+    }
+
+    .notice { bottom: calc(78px + var(--safe-b)); }
+    body[data-view="artists"] .notice { bottom: calc(146px + var(--safe-b)); }
+    @media (max-width: 939px) {
+      body[data-view="artists"] { padding-bottom: calc(135px + var(--safe-b)); }
+    }
+    .sheet-footer .btn-primary { min-width: 150px; }
+
+    @media (max-width: 359px) {
+      .bill-top { grid-template-columns: 70px minmax(0, 1fr); gap: 11px; }
+      .bill-date { width: 70px; min-height: 96px; }
+      .bill-day { font-size: 2.5rem; }
+      .bill-artist { font-size: 1.65rem; }
+      .gig-bill { padding: 15px; }
+      .btn-calendar { flex: 1 1 100%; }
+      .home-head { gap: 10px; }
+      .scope-btn { padding: 0 12px; }
+      .theme-toggle { padding: 0 10px; }
+      .theme-label { display: none; }
+      .top-nav-link { padding: 0 12px; }
+    }
+
+    @media (min-width: 560px) {
+      .header-inner { padding: 10px 24px; }
+      .site-main { padding: 26px 24px 40px; }
+      .footer-inner { padding: 22px 24px 26px; flex-direction: row; align-items: center; justify-content: space-between; }
+      .add-dock { padding: 10px 24px; }
+      .gig-bill { padding: 24px; }
+      .bill-top { grid-template-columns: 92px minmax(0, 1fr); gap: 18px; }
+      .bill-date { width: 92px; min-height: 116px; border-radius: 16px; }
+      .bill-day { font-size: 3.35rem; }
+      .bill-artist { font-size: 2.65rem; }
+      .bill-title { font-size: 1rem; }
+      .bill-meta-item { font-size: 0.82rem; }
+      .btn-tickets { flex: 0 1 auto; min-width: 188px; }
+      .show-row { padding: 14px 16px; gap: 14px; grid-template-columns: 50px minmax(0, 1fr) 22px; }
+      .show-row.is-static { grid-template-columns: 50px minmax(0, 1fr); }
+      .release-card { padding: 13px; }
+      .release-art { flex-basis: 52px; width: 52px; height: 52px; }
+      .artist-row { padding: 13px 14px 13px 17px; }
+    }
+
+    @media (min-width: 940px) {
+      body { padding-bottom: 0; }
+      .header-inner { padding: 12px 28px; gap: 16px; }
+      .wordmark { font-size: 1.25rem; }
+      .header-summary { display: block; }
+      .top-nav { display: flex; }
+      .header-actions { margin-left: 8px; gap: 8px; }
+      .header-search { display: inline-flex; }
+      .bottom-nav, .add-dock { display: none !important; }
+      .site-main { padding: 32px 28px 56px; }
+      .view-artists { padding-bottom: 0; max-width: 880px; }
+      #addArtistDesktopBtn { display: inline-flex; }
+      .view-head { margin-bottom: 22px; gap: 18px; }
+      .view-head h1, .artists-head h1 { font-size: 3.15rem; }
+      .artists-head { margin-bottom: 22px; }
+      .home-grid { grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr); gap: 42px; }
+      .home-grid.no-focal { grid-template-columns: minmax(0, 760px); }
+      .home-primary { position: sticky; top: 94px; }
+      .gig-bill { padding: 26px; border-radius: 24px; }
+      .bill-top { grid-template-columns: 106px minmax(0, 1fr); gap: 20px; }
+      .bill-date { width: 106px; min-height: 128px; border-radius: 16px; }
+      .bill-day { font-size: 3.85rem; margin: 4px 0 3px; }
+      .bill-weekday { font-size: 0.76rem; }
+      .bill-month { font-size: 0.68rem; }
+      .bill-artist { font-size: clamp(2.35rem, 4vw, 3.3rem); line-height: 0.92; }
+      .bill-title { font-size: 1.02rem; margin-top: 11px; }
+      .bill-meta { margin-top: 11px; gap: 5px; }
+      .bill-meta-item { font-size: 0.82rem; }
+      .bill-actions { margin-top: 24px; gap: 12px; }
+      .btn-tickets { flex: 0 1 auto; min-height: 52px; min-width: 196px; padding: 0 24px; font-size: 1rem; }
+      .btn-calendar { min-height: 52px; padding: 0 18px; font-size: 0.84rem; }
+      .shows-section { margin-bottom: 32px; }
+      .section-head h2 { font-size: 1.34rem; }
+      .release-shelf { gap: 14px; }
+      .release-card { padding: 14px; }
+      .release-title { font-size: 0.98rem; }
+      .artist-list { gap: 11px; }
+      .artist-name { font-size: 1.06rem; }
+      .results-group { margin-bottom: 30px; }
+      .notice, body[data-view="artists"] .notice {
+        left: auto; right: 28px; bottom: 24px; transform: none; width: min(430px, calc(100vw - 56px));
+      }
+      .artist-dialog { max-height: min(88dvh, 860px); }
+      .sheet-head { padding: 20px 22px 13px; }
+      .sheet-scroll { padding: 0 22px 22px; }
+      .sheet-footer { padding: 12px 22px 16px; }
+    }
+
+    @media (min-width: 1100px) {
+      .home-grid { gap: 52px; }
+      .home-primary { top: 100px; }
+      .bill-artist { font-size: clamp(2.6rem, 4.2vw, 3.5rem); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body>
-  <header>
-    <div>
-      <h1>Niche Concert Tracker</h1>
-      <div class="subtitle" id="summary">Loading&hellip;</div>
+<body data-view="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="wordmark" data-nav="home" aria-label="Niche Concerts — go to Home">
+        <span>Niche</span>
+        <span>Concerts<span class="wordmark-dot" aria-hidden="true">.</span></span>
+      </button>
+      <p class="header-summary" id="summary">Loading&hellip;</p>
+
+      <nav class="top-nav" aria-label="Primary">
+        <button type="button" class="top-nav-link active" data-nav="home" aria-current="page">Home</button>
+        <button type="button" class="top-nav-link" data-nav="artists">Artists</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="header-search" id="homeSearchBtn" aria-expanded="false" aria-controls="homeSearchPanel">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+          <span>Search</span>
+        </button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon-sm theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"></path></svg>
+          <svg class="icon-sm theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path></svg>
+          <span class="theme-label" id="themeLabel">Dark</span>
+        </button>
+      </div>
     </div>
-    <a class="ics-btn" href="feed.ics">Subscribe Calendar (.ics)</a>
   </header>
 
-  <div class="container">
-    <div class="tabs" role="tablist" aria-label="Tracker sections">
-      <button type="button" class="tab active" data-tab="shows" role="tab" aria-selected="true">Upcoming Shows</button>
-      <button type="button" class="tab" data-tab="releases" role="tab" aria-selected="false">New Songs</button>
-      <button type="button" class="tab" data-tab="artists" role="tab" aria-selected="false">Artists &amp; Alerts</button>
-    </div>
+  <div id="notice" class="notice" role="status" hidden></div>
 
-    <div id="notice" class="notice" role="status" hidden></div>
-
-    <div class="controls">
-      <input id="search" type="search" aria-label="Filter by artist, city, venue, or title" placeholder="Filter by artist, city, venue, or title..." />
-      <select id="timeFilter" aria-label="Date filter">
-        <option value="upcoming">Upcoming only</option>
-        <option value="all">All dates</option>
-      </select>
-      <button id="addArtistBtn" type="button" class="btn primary" hidden>+ Add artist</button>
-    </div>
-
-    <div id="list" class="grid" role="tabpanel"></div>
-  </div>
-
-  <dialog id="artistDialog" aria-labelledby="artistDialogTitle">
-    <form id="artistForm" novalidate>
-      <div class="dialog-body">
-        <h2 id="artistDialogTitle">Add artist</h2>
-        <p class="hint" id="artistIdHint"></p>
-        <div id="artistFormError" class="notice" role="alert" hidden></div>
-        <div class="form-grid">
-          <label class="field">English name
-            <input id="fNameEn" type="text" autocomplete="off" required />
-          </label>
-          <label class="field">Hebrew name
-            <input id="fNameHe" type="text" autocomplete="off" placeholder="e.g. בר צברי" />
-          </label>
-          <label class="field">Instagram handle or profile URL
-            <input id="fIg" type="text" autocomplete="off" placeholder="artistname or https://instagram.com/artistname" />
-          </label>
-          <label class="field">Spotify artist ID or link
-            <input id="fSpotify" type="text" autocomplete="off" placeholder="https://open.spotify.com/artist/..." />
-          </label>
-          <label class="field">Aliases (comma-separated)
-            <input id="fAliases" type="text" autocomplete="off" placeholder="Extra names used in search" />
-          </label>
-          <label class="field">Alert mode
-            <select id="fAlert">
-              <option value="instant">Instant alerts</option>
-              <option value="digest">Weekly digest</option>
-              <option value="muted">Muted</option>
-            </select>
-          </label>
+  <main id="main" class="site-main" tabindex="-1">
+    <section id="view-home" class="view view-home" aria-labelledby="homeHeading">
+      <div class="view-head">
+        <div>
+          <p class="kicker">Your radar</p>
+          <h1 id="homeHeading" tabindex="-1">What&rsquo;s next</h1>
         </div>
+        <div class="scope-switch" role="group" aria-label="Show filter">
+          <button type="button" class="scope-btn active" data-scope="upcoming" aria-pressed="true">Upcoming</button>
+          <button type="button" class="scope-btn" data-scope="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+
+      <div class="search-panel" id="homeSearchPanel" hidden>
+        <div class="search-field" id="homeSearchField">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+          <label class="sr-only" for="homeSearch">Search shows and songs</label>
+          <input id="homeSearch" type="search" placeholder="Artist, show, venue, or city&hellip;" autocomplete="off" enterkeyhint="search" />
+          <button type="button" class="search-clear" id="clearHomeSearch" hidden>Clear</button>
+        </div>
+        <button type="button" class="search-close" id="closeHomeSearch" aria-label="Close search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </button>
+      </div>
+
+      <div id="homeGrid" class="home-grid">
+        <div class="home-primary">
+          <section id="nextShowSection" class="next-show" aria-label="Next show"></section>
+        </div>
+        <div class="home-secondary">
+          <section class="shows-section" aria-labelledby="alsoHeading">
+            <div class="section-head">
+              <h2 id="alsoHeading">Also coming up</h2>
+              <button type="button" class="text-btn" id="sectionSearchBtn" aria-controls="homeSearchPanel" aria-expanded="false">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+                <span>Search</span>
+              </button>
+            </div>
+            <div id="alsoList" class="show-list is-empty"><div class="loading-state">Loading shows&hellip;</div></div>
+          </section>
+          <section class="releases-section" aria-labelledby="releasesHeading">
+            <div class="section-head">
+              <h2 id="releasesHeading">New songs</h2>
+              <span class="section-meta" id="releasesMeta"></span>
+            </div>
+            <div id="releaseShelf" class="release-shelf"><div class="loading-state">Loading songs&hellip;</div></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="searchResults" class="search-results" hidden></div>
+    </section>
+
+    <section id="view-artists" class="view view-artists" aria-labelledby="artistsHeading" hidden>
+      <div class="artists-head">
+        <div>
+          <p class="kicker">Roster &amp; alerts</p>
+          <h1 id="artistsHeading" tabindex="-1">Artists</h1>
+        </div>
+        <button type="button" class="btn btn-primary" id="addArtistDesktopBtn">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          Add artist
+        </button>
+      </div>
+
+      <div class="artists-tools">
+        <div class="search-field" id="artistSearchField">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+          <label class="sr-only" for="artistSearch">Search artists</label>
+          <input id="artistSearch" type="search" placeholder="Search artists&hellip;" autocomplete="off" enterkeyhint="search" />
+          <button type="button" class="search-clear" id="clearArtistSearch" hidden>Clear</button>
+        </div>
+        <button type="button" class="filter-chip" id="needsFilter" aria-pressed="false">
+          <span>Needs mapping</span>
+          <span class="chip-count" id="needsCount">0</span>
+        </button>
+      </div>
+      <p class="result-meta" id="artistResultMeta" aria-live="polite"></p>
+      <div id="artistList" class="artist-list"><div class="loading-state">Loading artists&hellip;</div></div>
+
+      <div class="add-dock" id="addArtistDock">
+        <button type="button" class="btn btn-primary" id="addArtistMobileBtn">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          Add artist
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-note"><span class="footer-brand">Niche Concerts.</span> A quiet radar for shows and new songs.</p>
+      <div class="footer-links">
+        <a class="footer-link" href="feed.ics">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+          <span>Subscribe to calendar (.ics)</span>
+        </a>
+        <a class="footer-link" href="https://github.com/NFLcar/niche-concert-tracker" target="_blank" rel="noopener noreferrer">
+          <span>GitHub</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Primary mobile">
+    <button type="button" class="bottom-nav-item active" data-nav="home" aria-current="page">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V21h13V9.5"></path><path d="M10 21v-6h4v6"></path></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="artists">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"></path></svg>
+      <span>Artists</span>
+    </button>
+  </nav>
+
+  <dialog id="artistDialog" class="artist-dialog" aria-labelledby="artistDialogTitle" aria-describedby="artistIdHint">
+    <form id="artistForm" novalidate>
+      <div class="sheet-head">
+        <div>
+          <p class="kicker" id="artistDialogKicker">Add to roster</p>
+          <h2 class="sheet-title" id="artistDialogTitle" tabindex="-1">Add artist</h2>
+          <p class="sheet-sub" id="artistIdHint"></p>
+        </div>
+        <button type="button" class="icon-close" id="closeArtistBtn" aria-label="Close editor">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </button>
+      </div>
+
+      <div class="sheet-scroll">
+        <div class="form-grid">
+          <p class="form-section-label">Find them online</p>
+          <div class="field">
+            <label class="field-label" for="fIg">Instagram <span class="field-optional">Optional</span></label>
+            <input id="fIg" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@artistname or profile link" aria-describedby="fIgHint fIgError" />
+            <p class="field-hint" id="fIgHint">Paste a profile link or an @handle.</p>
+            <p class="field-error" id="fIgError" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fSpotify">Spotify artist <span class="field-optional">Optional</span></label>
+            <input id="fSpotify" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Artist link or 22-character ID" aria-describedby="fSpotifyHint fSpotifyError" />
+            <p class="field-hint" id="fSpotifyHint">Paste an open.spotify.com artist link or the artist ID.</p>
+            <p class="field-error" id="fSpotifyError" role="alert" hidden></p>
+          </div>
+
+          <div class="form-divider" role="presentation"></div>
+          <p class="form-section-label">Artist details</p>
+          <div class="field">
+            <label class="field-label" for="fNameEn">English name</label>
+            <input id="fNameEn" type="text" autocomplete="off" required placeholder="e.g. Shmuel" aria-describedby="fNameEnError" />
+            <p class="field-error" id="fNameEnError" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fNameHe">Hebrew name <span class="field-optional">Optional</span></label>
+            <input id="fNameHe" type="text" lang="he" dir="auto" autocomplete="off" placeholder="e.g. שמואל" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="fAliases">Aliases <span class="field-optional">Optional</span></label>
+            <input id="fAliases" type="text" autocomplete="off" placeholder="Comma-separated extra names used for search" />
+            <p class="field-hint">Add spelling variants or other names, separated by commas.</p>
+          </div>
+          <fieldset class="field alert-field">
+            <legend class="field-label">Alerts</legend>
+            <div class="segmented" role="group" aria-label="Alert mode">
+              <button type="button" class="seg-btn is-active" data-alert-mode="instant" aria-pressed="true">
+                <span class="seg-title">Instant</span>
+                <span class="seg-sub">Right away</span>
+              </button>
+              <button type="button" class="seg-btn" data-alert-mode="digest" aria-pressed="false">
+                <span class="seg-title">Weekly</span>
+                <span class="seg-sub">One digest</span>
+              </button>
+              <button type="button" class="seg-btn" data-alert-mode="muted" aria-pressed="false">
+                <span class="seg-title">Muted</span>
+                <span class="seg-sub">No alerts</span>
+              </button>
+            </div>
+            <input id="fAlert" type="hidden" value="instant" />
+          </fieldset>
+        </div>
+
         <details id="tokenDetails" class="token-box">
-          <summary>Save to GitHub</summary>
-          <p class="hint">
-            Saves to <code id="repoLabel">NFLcar/niche-concert-tracker</code> on <code>main</code>.
-            Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a>
-            limited to this repository with <strong>Contents: Read and write</strong>, then paste it here.
-            It is stored only in this browser.
-          </p>
-          <label class="field">GitHub token
-            <input id="fToken" type="password" autocomplete="off" placeholder="github_pat_..." />
-          </label>
-          <p style="margin: 8px 0 0;"><button type="button" id="forgetTokenBtn" class="btn small">Forget saved token</button></p>
+          <summary>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            <span class="token-summary-text">
+              <span class="token-summary-title">GitHub token settings</span>
+              <span class="token-status" id="tokenStatus">Not saved on this device</span>
+            </span>
+            <svg class="icon-sm token-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </summary>
+          <div class="token-content">
+            <p class="hint">
+              Saving commits to <code id="repoLabel">NFLcar/niche-concert-tracker</code> on <code>main</code>.
+              Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a>
+              limited to this repository with <strong>Contents: Read and write</strong>, then paste it here. It is stored only in this browser.
+            </p>
+            <div class="field">
+              <label class="field-label" for="fToken">GitHub token</label>
+              <input id="fToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..." />
+            </div>
+            <div class="token-actions">
+              <button type="button" id="forgetTokenBtn" class="btn btn-ghost token-forget">Forget saved token</button>
+              <span class="token-note">Live site updates in about a minute.</span>
+            </div>
+          </div>
         </details>
       </div>
-      <div class="form-actions">
-        <button type="button" class="btn" id="cancelArtistBtn">Cancel</button>
-        <button type="submit" class="btn primary" id="saveArtistBtn">Save to GitHub</button>
+
+      <div id="artistFormError" class="notice form-notice" role="alert" hidden></div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-ghost" id="cancelArtistBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveArtistBtn">Save to GitHub</button>
       </div>
     </form>
   </dialog>
 
+  <noscript>
+    <p class="noscript">This tracker needs JavaScript to load shows, songs, and artists.</p>
+  </noscript>
+
   <script>
-    const state = { tab: "shows", events: [], releases: [], artists: [], loaded: false };
+    "use strict";
+
+    const state = {
+      view: "home",
+      scope: "upcoming",
+      events: [],
+      releases: [],
+      artists: [],
+      loaded: false,
+      searchOpen: false,
+      needsOnly: false,
+      editingArtistId: null
+    };
     const ALERT_LABELS = { instant: "Instant alerts", digest: "Weekly digest", muted: "Muted" };
-    const SOURCE_LABELS = { instagram: "Instagram", ticketing: "Ticketing" };
+    const TOKEN_KEY = "nct_github_token";
+    const THEME_KEY = "nct_theme";
+    const DATE_LOCALE = "en-GB";
     const REPO = (() => {
       const host = window.location.hostname;
       const firstPath = window.location.pathname.split("/").filter(Boolean)[0] || "";
@@ -310,18 +1208,44 @@
       }
       return { owner: "NFLcar", repo: "niche-concert-tracker", branch: "main" };
     })();
-    const TOKEN_KEY = "nct_github_token";
 
     const $ = (id) => document.getElementById(id);
+    const HEBREW_CHAR = /[\u0590-\u05FF]/;
+    const HEBREW_RUN_SPLIT = /([\u0590-\u05FF](?:[\u0590-\u05FF\d"'.,:;()\-–—]|\s(?=[\u0590-\u05FF]))*)/g;
 
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function bidiHtml(value) {
+      return String(value ?? "").split(HEBREW_RUN_SPLIT).map((part) => {
+        if (!part) return "";
+        if (HEBREW_CHAR.test(part)) {
+          return `<span lang="he" dir="rtl" class="he-run">${esc(part)}</span>`;
+        }
+        return esc(part);
+      }).join("");
+    }
+
+    function safeUrl(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      try {
+        const url = new URL(raw, window.location.href);
+        if (url.protocol === "http:" || url.protocol === "https:") return url.href;
+      } catch (err) { /* ignore invalid URLs */ }
+      return "";
+    }
+
+    /* ---------- Browser-local GitHub token ---------- */
     function getStoredToken() {
       try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (err) { return ""; }
     }
-
     function storeToken(token) {
       try { localStorage.setItem(TOKEN_KEY, token); } catch (err) { /* private mode */ }
     }
-
     function forgetToken() {
       try { localStorage.removeItem(TOKEN_KEY); } catch (err) { /* private mode */ }
     }
@@ -480,20 +1404,11 @@
       return message;
     }
 
-    function esc(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[ch]));
-    }
-
-    function safeUrl(value) {
-      const raw = String(value ?? "").trim();
-      if (!raw) return "";
-      try {
-        const url = new URL(raw, window.location.href);
-        if (url.protocol === "http:" || url.protocol === "https:") return url.href;
-      } catch (err) { /* ignore invalid URLs */ }
-      return "";
+    /* ---------- Dates, calendar, notices ---------- */
+    function parseIsoDate(iso) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+      if (!match) return null;
+      return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
     }
 
     function israelToday() {
@@ -513,16 +1428,52 @@
 
     function fmtDate(iso) {
       if (!iso) return "Date TBA";
-      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
-      if (!match) return String(iso);
-      const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+      const date = parseIsoDate(iso);
+      if (!date) return String(iso);
       try {
-        return new Intl.DateTimeFormat(undefined, {
+        return new Intl.DateTimeFormat(DATE_LOCALE, {
           weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
         }).format(date);
       } catch (err) {
         return String(iso);
       }
+    }
+
+    function fmtShortDate(iso) {
+      if (!iso) return "";
+      const date = parseIsoDate(iso);
+      if (!date) return String(iso);
+      try {
+        return new Intl.DateTimeFormat(DATE_LOCALE, {
+          day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
+        }).format(date);
+      } catch (err) {
+        return String(iso);
+      }
+    }
+
+    function dateParts(iso) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+      if (!match) return null;
+      const date = parseIsoDate(iso);
+      try {
+        const month = new Intl.DateTimeFormat(DATE_LOCALE, { month: "short", timeZone: "UTC" })
+          .format(date).replace(/\./g, "").toUpperCase();
+        const weekday = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: "short", timeZone: "UTC" }).format(date);
+        return { month, weekday, day: String(Number(match[3])), year: match[1] };
+      } catch (err) {
+        return { month: match[2], weekday: "", day: String(Number(match[3])), year: match[1] };
+      }
+    }
+
+    function relativeLabel(iso, today) {
+      const date = parseIsoDate(iso);
+      const now = parseIsoDate(today);
+      if (!date || !now || date < now) return "";
+      const days = Math.round((date - now) / 86400000);
+      if (days === 0) return "Today";
+      if (days === 1) return "Tomorrow";
+      return `In ${days} days`;
     }
 
     function gcalUrl(ev) {
@@ -547,7 +1498,9 @@
       return `https://calendar.google.com/calendar/render?${params.toString()}`;
     }
 
+    let noticeTimer = null;
     function setNotice(message, kind = "warn") {
+      clearTimeout(noticeTimer);
       const el = $("notice");
       el.classList.toggle("success", kind === "success");
       if (!message) {
@@ -557,157 +1510,508 @@
       }
       el.hidden = false;
       el.textContent = message;
+      if (kind === "success") {
+        noticeTimer = setTimeout(() => {
+          el.hidden = true;
+          el.textContent = "";
+        }, 9000);
+      }
     }
 
-    async function loadJson(url) {
-      const resp = await fetch(url, { cache: "no-store" });
-      if (!resp.ok) throw new Error(`${url} (HTTP ${resp.status})`);
-      return resp.json();
+    /* ---------- Theme ---------- */
+    const themeQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    let themeLocked = false;
+
+    function getSavedTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        return saved === "light" || saved === "dark" ? saved : null;
+      } catch (err) { return null; }
     }
 
-    function linkHtml(url, label) {
-      const safe = safeUrl(url);
-      if (!safe) return "";
-      return `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+    function currentTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     }
 
-    function showCard(ev) {
-      const ticketUrl = safeUrl(ev.ticket_url);
-      const sourceUrl = safeUrl(ev.source_url);
-      const links = [];
-      if (ticketUrl) links.push(linkHtml(ticketUrl, "Tickets / Details"));
-      if (sourceUrl && sourceUrl !== ticketUrl) links.push(linkHtml(sourceUrl, "Source Post"));
-      const gcal = gcalUrl(ev);
-      if (gcal) links.push(linkHtml(gcal, "Add to Google Calendar"));
+    function applyTheme(theme, persist) {
+      document.documentElement.dataset.theme = theme;
+      const dark = theme === "dark";
+      $("themeColor").setAttribute("content", dark ? "#0E1628" : "#E8F0F1");
+      const action = dark ? "Switch to light mode" : "Switch to dark mode";
+      $("themeLabel").textContent = dark ? "Light" : "Dark";
+      $("themeToggle").setAttribute("aria-label", action);
+      $("themeToggle").setAttribute("title", action);
+      if (persist) {
+        themeLocked = true;
+        try { localStorage.setItem(THEME_KEY, theme); } catch (err) { /* private mode */ }
+      }
+    }
 
-      const sourceLabel = SOURCE_LABELS[ev.source_type] || ev.source_type || "Show";
-      const when = [fmtDate(ev.date), ev.time].filter(Boolean).join(" · ");
-      const where = `${ev.venue || "Venue TBA"}, ${ev.city || "Israel"}`;
+    function initTheme() {
+      themeLocked = Boolean(getSavedTheme());
+      applyTheme(currentTheme(), false);
+      $("themeToggle").addEventListener("click", () => {
+        applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+      });
+      if (themeQuery) {
+        const onChange = (event) => {
+          if (!themeLocked && !getSavedTheme()) applyTheme(event.matches ? "dark" : "light", false);
+        };
+        if (typeof themeQuery.addEventListener === "function") themeQuery.addEventListener("change", onChange);
+        else if (typeof themeQuery.addListener === "function") themeQuery.addListener(onChange);
+      }
+    }
+
+    /* ---------- Shared markup helpers ---------- */
+    const ICONS = {
+      arrow: '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>',
+      clock: '<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 2"></path></svg>',
+      pin: '<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>',
+      calendar: '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>'
+    };
+
+    function emptyStateHtml(title, text, actionHtml = "") {
+      return `<div class="empty-state"><strong>${esc(title)}</strong><p>${esc(text)}</p>${actionHtml}</div>`;
+    }
+
+    function sortedEvents() {
+      return state.events.slice().sort((a, b) =>
+        String(a.date || "9999-99-99").localeCompare(String(b.date || "9999-99-99"))
+      );
+    }
+
+    function splitEvents(today) {
+      const sorted = sortedEvents();
+      const upcoming = sorted.filter((ev) => !ev.date || ev.date >= today);
+      const past = sorted
+        .filter((ev) => ev.date && ev.date < today)
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      return { upcoming, past };
+    }
+
+    function eventWhere(ev) {
+      const parts = [ev.venue, ev.city].map((v) => String(v || "").trim()).filter(Boolean);
+      return parts.length ? parts.join(", ") : "Venue TBA";
+    }
+
+    function eventLink(ev) {
+      return safeUrl(ev.ticket_url) || safeUrl(ev.source_url);
+    }
+
+    function dateTileHtml(iso) {
+      const parts = dateParts(iso);
+      if (!parts) {
+        return `<div class="row-date is-tba"><span class="row-month">Date</span><span class="row-day">TBA</span><span class="row-year">Soon</span></div>`;
+      }
+      return `<div class="row-date"><span class="row-month">${esc(parts.month)}</span><span class="row-day">${esc(parts.day)}</span><span class="row-year">${esc(parts.year)}</span></div>`;
+    }
+
+    function renderFocal(ev, today) {
+      const parts = dateParts(ev.date);
+      const relative = relativeLabel(ev.date, today);
+      const dateHtml = parts
+        ? `<div class="bill-date" aria-hidden="true"><span class="bill-weekday">${esc(parts.weekday)}</span><strong class="bill-day">${esc(parts.day)}</strong><span class="bill-month">${esc(parts.month)} ${esc(parts.year)}</span></div>`
+        : `<div class="bill-date" aria-hidden="true"><span class="bill-weekday">Date</span><strong class="bill-day bill-tba">TBA</strong><span class="bill-month">Soon</span></div>`;
+      const whenText = ev.date
+        ? [fmtDate(ev.date), ev.time].filter(Boolean).join(" · ")
+        : "Date to be announced";
+      const where = eventWhere(ev);
+      const link = eventLink(ev);
+      const hasTickets = Boolean(safeUrl(ev.ticket_url));
+      const actions = [];
+      if (link) {
+        actions.push(`<a class="btn-tickets" href="${esc(link)}" target="_blank" rel="noopener noreferrer"><span>${hasTickets ? "Tickets" : "Details"}</span>${ICONS.arrow}</a>`);
+      }
+      const gcal = safeUrl(gcalUrl(ev));
+      if (gcal) {
+        actions.push(`<a class="btn-calendar" href="${esc(gcal)}" target="_blank" rel="noopener noreferrer">${ICONS.calendar}<span>Add to calendar</span></a>`);
+      }
       return `
-        <div class="card">
-          <div class="card-top">
-            <div>
-              <div class="artist">${esc(ev.artist_name)} — ${esc(ev.title)}</div>
-              <div class="meta">${esc(when)} · ${esc(where)}</div>
+        <div class="eyebrow-row">
+          <p class="kicker"><span class="live-dot" aria-hidden="true"></span><span>Next up</span></p>
+          ${relative ? `<span class="next-when">${esc(relative)}</span>` : ""}
+        </div>
+        <article class="gig-bill" aria-labelledby="nextShowHeading">
+          <span class="bill-sun" aria-hidden="true"></span>
+          <div class="bill-top">
+            ${dateHtml}
+            <div class="bill-info">
+              <h2 class="bill-artist" id="nextShowHeading">${bidiHtml(ev.artist_name)}</h2>
+              <p class="bill-title">${bidiHtml(ev.title)}</p>
+              <div class="bill-meta">
+                <span class="bill-meta-item">${ICONS.clock}<span>${esc(whenText)}</span></span>
+                <span class="bill-meta-item">${ICONS.pin}<span>${bidiHtml(where)}</span></span>
+              </div>
             </div>
-            <div class="badges"><span class="badge">${esc(sourceLabel)}</span></div>
           </div>
-          <div class="links">${links.join("")}</div>
-        </div>`;
+          ${actions.length ? `<div class="bill-actions">${actions.join("")}</div>` : ""}
+        </article>`;
     }
 
-    function releaseCard(rel) {
-      const releaseDate = rel.release_date ? fmtDate(rel.release_date) : "Recently";
+    function showRow(ev, today) {
+      const link = eventLink(ev);
+      const past = Boolean(ev.date && ev.date < today);
+      const metaParts = [];
+      if (ev.time) metaParts.push(`<span>${esc(ev.time)}</span>`);
+      metaParts.push(`<span>${bidiHtml(eventWhere(ev))}</span>`);
+      const inner = `
+        ${dateTileHtml(ev.date)}
+        <div class="row-main">
+          <h3 class="row-artist">${bidiHtml(ev.artist_name)}${past ? '<span class="past-tag">Past</span>' : ""}</h3>
+          <p class="row-title">${bidiHtml(ev.title)}</p>
+          <p class="row-meta">${metaParts.join("")}</p>
+        </div>
+        ${link ? `<span class="row-arrow" aria-hidden="true">${ICONS.arrow}</span>` : ""}`;
+      if (link) {
+        return `<a class="show-row${past ? " is-past" : ""}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+      }
+      return `<div class="show-row is-static${past ? " is-past" : ""}">${inner}</div>`;
+    }
+
+    function releaseTypeLabel(rel) {
+      return String(rel.release_type || "Release").trim() || "Release";
+    }
+
+    function releaseDateLabel(rel) {
+      return rel.release_date ? fmtShortDate(rel.release_date) : "Recently";
+    }
+
+    function releaseCard(rel, index) {
+      const url = safeUrl(rel.url);
+      const artClass = ["", " art-b", " art-c"][index % 3];
+      const tag = url ? "a" : "div";
+      const attrs = url ? ` href="${esc(url)}" target="_blank" rel="noopener noreferrer"` : "";
       return `
-        <div class="card">
-          <div class="card-top">
-            <div>
-              <div class="artist">${esc(rel.artist_name)} — ${esc(rel.title)}</div>
-              <div class="meta">${esc(rel.release_type || "release")} · Released ${esc(releaseDate)}</div>
-            </div>
-            <div class="badges"><span class="badge">Music</span></div>
+        <${tag} class="release-card${url ? "" : " is-static"}"${attrs}>
+          <div class="release-top">
+            <div class="release-art${artClass}" aria-hidden="true"></div>
+            ${url ? `<span class="release-arrow" aria-hidden="true">${ICONS.arrow}</span>` : ""}
           </div>
-          <div class="links">${linkHtml(rel.url, "Listen")}</div>
-        </div>`;
+          <div class="release-kind-line">
+            <span class="release-kind">${esc(releaseTypeLabel(rel))}</span>
+            <span class="release-date">${esc(releaseDateLabel(rel))}</span>
+          </div>
+          <h3 class="release-title">${bidiHtml(rel.title)}</h3>
+          <p class="release-artist">${bidiHtml(rel.artist_name)}</p>
+        </${tag}>`;
     }
 
-    function artistCard(artist) {
-      const handle = String(artist.ig_handle || "").replace(/^@/, "").trim();
-      const ig = handle
-        ? linkHtml(`https://www.instagram.com/${encodeURIComponent(handle)}/`, `@${handle}`)
-        : "Not mapped";
-      const spotify = artist.spotify_id
-        ? linkHtml(`https://open.spotify.com/artist/${encodeURIComponent(artist.spotify_id)}`, "Spotify")
-        : "Not mapped";
-      const mode = artist.alert_mode || "instant";
-      const badges = [`<span class="badge">${esc(ALERT_LABELS[mode] || mode)}</span>`];
-      if (artist.needs_mapping) badges.unshift(`<span class="badge warn">Needs mapping</span>`);
-      const hebrew = artist.name_he ? ` (${esc(artist.name_he)})` : "";
+    function releaseRow(rel, index) {
+      const url = safeUrl(rel.url);
+      const artClass = ["", " art-b", " art-c"][index % 3];
+      const tag = url ? "a" : "div";
+      const attrs = url ? ` href="${esc(url)}" target="_blank" rel="noopener noreferrer"` : "";
       return `
-        <div class="card">
-          <div class="card-top">
-            <div>
-              <div class="artist">${esc(artist.name_en)}${hebrew}</div>
-              <div class="meta">IG: ${ig} · Spotify: ${spotify}</div>
-            </div>
-            <div class="badges">${badges.join("")}</div>
+        <${tag} class="release-row${url ? "" : " is-static"}"${attrs}>
+          <div class="release-art${artClass}" aria-hidden="true"></div>
+          <div class="release-row-main">
+            <h3 class="release-row-title">${bidiHtml(rel.title)}</h3>
+            <p class="release-row-meta">${bidiHtml(rel.artist_name)} · ${esc(releaseTypeLabel(rel))} · ${esc(releaseDateLabel(rel))}</p>
           </div>
-          <div class="links">
-            <button type="button" class="btn small" data-edit-artist="${esc(artist.id)}">Edit mapping &amp; alerts</button>
-          </div>
-        </div>`;
+          ${url ? `<span class="row-arrow" aria-hidden="true">${ICONS.arrow}</span>` : ""}
+        </${tag}>`;
     }
 
-    function render() {
-      const q = $("search").value.toLowerCase().trim();
-      const timeMode = $("timeFilter").value;
+    /* ---------- Home: radar + search ---------- */
+    function eventHaystack(ev) {
+      return [ev.artist_name, ev.title, ev.city, ev.venue].map((v) => String(v || "")).join(" ").toLowerCase();
+    }
+
+    function releaseHaystack(rel) {
+      return [rel.artist_name, rel.title].map((v) => String(v || "")).join(" ").toLowerCase();
+    }
+
+    function matchesQuery(haystack, query) {
+      const terms = String(query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+      return terms.length > 0 && terms.every((term) => haystack.includes(term));
+    }
+
+    function sortedReleases() {
+      return state.releases.slice().sort((a, b) =>
+        String(b.release_date || "").localeCompare(String(a.release_date || ""))
+      );
+    }
+
+    function renderHomeSearch(query, today) {
+      const { upcoming, past } = splitEvents(today);
+      const scopedShows = state.scope === "all" ? [...upcoming, ...past] : upcoming;
+      const showMatches = scopedShows.filter((ev) => matchesQuery(eventHaystack(ev), query));
+      const releaseMatches = sortedReleases().filter((rel) => matchesQuery(releaseHaystack(rel), query));
+      const box = $("searchResults");
+      $("homeGrid").hidden = true;
+      box.hidden = false;
+      const safeQ = esc(query);
+
+      if (!showMatches.length && !releaseMatches.length) {
+        const scopeHint = state.scope === "upcoming" ? ", or switch to All to include past shows" : "";
+        box.innerHTML = `<div class="empty-state search-empty"><strong>No matches for &ldquo;${safeQ}&rdquo;</strong><p>Try another artist, show, venue, or city${esc(scopeHint)}.</p></div>`;
+        return;
+      }
+
+      const parts = [];
+      if (showMatches.length) parts.push(`${showMatches.length} show${showMatches.length === 1 ? "" : "s"}`);
+      if (releaseMatches.length) parts.push(`${releaseMatches.length} song${releaseMatches.length === 1 ? "" : "s"}`);
+      let html = `
+        <div class="results-head">
+          <p class="kicker">Search results</p>
+          <p class="results-summary" aria-live="polite">${parts.join(" · ")} for &ldquo;${safeQ}&rdquo;</p>
+        </div>`;
+      if (showMatches.length) {
+        html += `
+          <section class="results-group" aria-labelledby="searchShowsHeading">
+            <div class="section-head">
+              <h2 id="searchShowsHeading">Shows</h2>
+              <span class="section-meta">${state.scope === "all" ? "All dates" : "Upcoming"}</span>
+            </div>
+            <div class="show-list">${showMatches.map((ev) => showRow(ev, today)).join("")}</div>
+          </section>`;
+      }
+      if (releaseMatches.length) {
+        html += `
+          <section class="results-group" aria-labelledby="searchSongsHeading">
+            <div class="section-head">
+              <h2 id="searchSongsHeading">New songs</h2>
+              <span class="section-meta">${releaseMatches.length} release${releaseMatches.length === 1 ? "" : "s"}</span>
+            </div>
+            <div class="release-list">${releaseMatches.map((rel, idx) => releaseRow(rel, idx)).join("")}</div>
+          </section>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function renderHome() {
+      if (!state.loaded) return;
       const today = israelToday();
-      const list = $("list");
-      $("timeFilter").hidden = state.tab !== "shows";
-      $("addArtistBtn").hidden = state.tab !== "artists";
+      const query = $("homeSearch").value.trim();
+      const hasQuery = Boolean(query);
+      $("homeSearchField").classList.toggle("has-clear", hasQuery);
+      $("clearHomeSearch").hidden = !hasQuery;
 
-      if (state.tab === "shows") {
-        const items = state.events.filter((ev) => {
-          if (timeMode === "upcoming" && ev.date && ev.date < today) return false;
-          const hay = `${ev.artist_name} ${ev.title} ${ev.city} ${ev.venue}`.toLowerCase();
-          return !q || hay.includes(q);
-        });
-        const hasUpcoming = state.events.some((ev) => !ev.date || ev.date >= today);
-        let emptyMessage = "No matching shows found.";
-        if (!state.events.length) emptyMessage = "No shows tracked yet.";
-        else if (timeMode === "upcoming" && !hasUpcoming) emptyMessage = "No upcoming shows found.";
-        list.innerHTML = items.length
-          ? items.map(showCard).join("")
-          : `<div class="empty">${emptyMessage}</div>`;
-      } else if (state.tab === "releases") {
-        const items = state.releases.filter((rel) => {
-          const hay = `${rel.artist_name} ${rel.title}`.toLowerCase();
-          return !q || hay.includes(q);
-        });
-        list.innerHTML = items.length
-          ? items.map(releaseCard).join("")
-          : `<div class="empty">${state.releases.length ? "No matching releases found." : "No releases tracked yet."}</div>`;
+      if (state.searchOpen && hasQuery) {
+        renderHomeSearch(query, today);
+        return;
+      }
+
+      $("searchResults").hidden = true;
+      $("searchResults").innerHTML = "";
+      $("homeGrid").hidden = false;
+
+      const { upcoming, past } = splitEvents(today);
+      const focal = upcoming[0] || null;
+      const restUpcoming = focal ? upcoming.filter((ev) => ev !== focal) : upcoming.slice();
+      $("nextShowSection").innerHTML = focal ? renderFocal(focal, today) : "";
+      $("homeGrid").classList.toggle("no-focal", !focal);
+
+      let heading = "Also coming up";
+      let listHtml = "";
+      let listClass = "show-list";
+      if (state.scope === "upcoming") {
+        heading = focal ? "Also coming up" : "Upcoming shows";
+        if (restUpcoming.length) {
+          listHtml = restUpcoming.map((ev) => showRow(ev, today)).join("");
+        } else {
+          listClass += " is-empty";
+          if (!state.events.length) {
+            listHtml = emptyStateHtml("No shows tracked yet.", "The daily poll will add upcoming shows here as they’re announced.");
+          } else if (!upcoming.length) {
+            listHtml = emptyStateHtml("Nothing upcoming right now.", "Switch to All to look back at past shows, or check again after the next daily poll.");
+          } else {
+            listHtml = emptyStateHtml("That’s the only upcoming show on the radar.", "More will appear here as soon as they’re announced.");
+          }
+        }
+      } else if (!state.events.length) {
+        heading = "All shows";
+        listClass += " is-empty";
+        listHtml = emptyStateHtml("No shows tracked yet.", "The daily poll will add upcoming shows here as they’re announced.");
+      } else if (!focal) {
+        heading = "Past shows";
+        listHtml = past.map((ev) => showRow(ev, today)).join("");
       } else {
-        const items = state.artists.filter((artist) => {
-          const hay = `${artist.name_en} ${artist.name_he || ""} ${artist.ig_handle || ""}`.toLowerCase();
-          return !q || hay.includes(q);
-        });
-        list.innerHTML = items.length
-          ? items.map(artistCard).join("")
-          : `<div class="empty">${state.artists.length ? "No artists match that filter." : "No artists tracked yet."}</div>`;
+        heading = "More shows";
+        let inner = restUpcoming.map((ev) => showRow(ev, today)).join("");
+        if (past.length) {
+          inner += `<div class="list-divider"><span>Past shows</span></div>${past.map((ev) => showRow(ev, today)).join("")}`;
+        }
+        if (!inner) {
+          listClass += " is-empty";
+          inner = emptyStateHtml("Nothing else on the calendar yet.", "New shows will appear here as they’re announced.");
+        }
+        listHtml = inner;
+      }
+      $("alsoHeading").textContent = heading;
+      const alsoList = $("alsoList");
+      alsoList.className = listClass;
+      alsoList.innerHTML = listHtml;
+
+      const releases = sortedReleases();
+      $("releasesMeta").textContent = releases.length
+        ? `${releases.length} release${releases.length === 1 ? "" : "s"}`
+        : "";
+      const shelf = $("releaseShelf");
+      if (releases.length) {
+        shelf.className = "release-shelf";
+        shelf.innerHTML = releases.map((rel, idx) => releaseCard(rel, idx)).join("");
+      } else {
+        shelf.className = "show-list is-empty";
+        shelf.innerHTML = emptyStateHtml("No new songs tracked yet.", "New singles and releases from your artists will land here.");
+      }
+    }
+
+    /* ---------- Artists list ---------- */
+    function sortedArtists() {
+      return state.artists.slice().sort((a, b) =>
+        String(a.name_en || "").localeCompare(String(b.name_en || ""), "en", { sensitivity: "base" })
+      );
+    }
+
+    function artistRow(artist) {
+      const mode = ALERT_LABELS[artist.alert_mode] ? artist.alert_mode : "instant";
+      const needs = Boolean(artist.needs_mapping);
+      const nameHe = String(artist.name_he || "").trim();
+      return `
+        <article class="artist-row">
+          <div class="artist-main">
+            <h2 class="artist-name">${esc(artist.name_en)}</h2>
+            ${nameHe ? `<p class="artist-hebrew">${bidiHtml(nameHe)}</p>` : ""}
+          </div>
+          <div class="artist-badges">
+            <span class="status-pill ${needs ? "is-unmapped" : "is-mapped"}"><span class="status-dot" aria-hidden="true"></span>${needs ? "Needs mapping" : "Mapped"}</span>
+            <span class="alert-pill">${esc(ALERT_LABELS[mode] || mode)}</span>
+          </div>
+          <button type="button" class="btn btn-outline edit-btn" data-edit-artist="${esc(artist.id)}" aria-label="Edit ${esc(artist.name_en)}">Edit</button>
+        </article>`;
+    }
+
+    function renderArtists() {
+      if (!state.loaded) return;
+      const query = $("artistSearch").value.trim();
+      const allSorted = sortedArtists();
+      const needsTotal = allSorted.filter((a) => a.needs_mapping).length;
+      $("needsCount").textContent = String(needsTotal);
+      $("needsFilter").setAttribute("aria-pressed", String(state.needsOnly));
+      $("artistSearchField").classList.toggle("has-clear", Boolean(query));
+      $("clearArtistSearch").hidden = !query;
+
+      const filtered = allSorted.filter((artist) => {
+        if (state.needsOnly && !artist.needs_mapping) return false;
+        if (!query) return true;
+        const hay = [
+          artist.name_en,
+          artist.name_he,
+          ...(Array.isArray(artist.aliases) ? artist.aliases : []),
+          artist.ig_handle,
+          artist.spotify_id
+        ].map((v) => String(v || "")).join(" ").toLowerCase();
+        return matchesQuery(hay, query);
+      });
+
+      const meta = $("artistResultMeta");
+      if (!allSorted.length) {
+        meta.textContent = "";
+      } else if (!query && !state.needsOnly) {
+        meta.textContent = `${allSorted.length} artist${allSorted.length === 1 ? "" : "s"}, A–Z`;
+      } else {
+        meta.textContent = `${filtered.length} of ${allSorted.length} artist${allSorted.length === 1 ? "" : "s"}`;
       }
 
+      const list = $("artistList");
+      if (filtered.length) {
+        list.className = "artist-list";
+        list.innerHTML = filtered.map(artistRow).join("");
+      } else {
+        list.className = "artist-list";
+        const empty = !allSorted.length
+          ? emptyStateHtml("No artists tracked yet.", "Add your first artist to start mapping Instagram and Spotify.")
+          : emptyStateHtml("No artists match.", "Try a different name or clear the filters.", '<button type="button" class="btn btn-outline" data-clear-artist-filters>Clear filters</button>');
+        list.innerHTML = `<div class="artists-empty">${empty}</div>`;
+      }
+    }
+
+    function updateSummary(today = israelToday()) {
+      if (!state.loaded) {
+        $("summary").textContent = "Loading…";
+        return;
+      }
       const upcoming = state.events.filter((ev) => !ev.date || ev.date >= today).length;
-      $("summary").textContent = state.loaded
-        ? `${upcoming} upcoming show${upcoming === 1 ? "" : "s"} · ${state.releases.length} release${state.releases.length === 1 ? "" : "s"} · ${state.artists.length} artist${state.artists.length === 1 ? "" : "s"}`
-        : "Loading…";
+      const releaseCount = state.releases.length;
+      const artistCount = state.artists.length;
+      $("summary").textContent = [
+        `${upcoming} upcoming`,
+        `${releaseCount} song${releaseCount === 1 ? "" : "s"}`,
+        `${artistCount} artist${artistCount === 1 ? "" : "s"}`
+      ].join(" · ");
     }
 
-    async function load() {
-      const [eventsRes, releasesRes, artistsRes] = await Promise.allSettled([
-        loadJson("data/events.json"),
-        loadJson("data/releases.json"),
-        loadJson("data/artists.json")
-      ]);
-      const failed = [];
-      const pick = (result, label) => {
-        if (result.status === "fulfilled" && Array.isArray(result.value)) return result.value;
-        failed.push(label);
-        return [];
-      };
-      state.events = pick(eventsRes, "shows");
-      state.releases = pick(releasesRes, "releases");
-      state.artists = pick(artistsRes, "artists");
-      state.events.sort((a, b) => String(a.date || "9999-99-99").localeCompare(String(b.date || "9999-99-99")));
-      state.releases.sort((a, b) => String(b.release_date || "").localeCompare(String(a.release_date || "")));
-      state.loaded = true;
-      if (failed.length) {
-        setNotice(`Some data could not be loaded: ${failed.join(", ")}.`);
+    function renderAll() {
+      const today = israelToday();
+      updateSummary(today);
+      renderHome();
+      renderArtists();
+    }
+
+    /* ---------- Navigation + home search state ---------- */
+    function syncNav() {
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        const active = btn.dataset.nav === state.view;
+        btn.classList.toggle("active", active);
+        if (active) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+      });
+    }
+
+    function setView(view) {
+      const next = view === "artists" ? "artists" : "home";
+      const changed = state.view !== next;
+      state.view = next;
+      document.body.dataset.view = next;
+      $("view-home").hidden = next !== "home";
+      $("view-artists").hidden = next !== "artists";
+      if (next !== "home" && state.searchOpen) closeHomeSearch(false);
+      syncNav();
+      if (next === "artists") renderArtists();
+      if (changed) {
+        window.scrollTo(0, 0);
+        const heading = next === "home" ? $("homeHeading") : $("artistsHeading");
+        if (heading) heading.focus({ preventScroll: true });
       }
-      render();
     }
 
-    let editingArtistId = null;
+    function syncSearchUi() {
+      $("homeSearchPanel").hidden = !state.searchOpen;
+      $("homeSearchBtn").setAttribute("aria-expanded", String(state.searchOpen));
+      $("sectionSearchBtn").setAttribute("aria-expanded", String(state.searchOpen));
+      $("sectionSearchBtn").hidden = state.searchOpen;
+    }
+
+    function openHomeSearch(trigger) {
+      state.searchOpen = true;
+      state.searchTrigger = trigger || $("sectionSearchBtn");
+      syncSearchUi();
+      renderHome();
+      $("homeSearch").focus();
+    }
+
+    function clearHomeSearch() {
+      $("homeSearch").value = "";
+      renderHome();
+      $("homeSearch").focus();
+    }
+
+    function closeHomeSearch(returnFocus) {
+      const trigger = state.searchTrigger;
+      state.searchOpen = false;
+      $("homeSearch").value = "";
+      syncSearchUi();
+      renderHome();
+      if (returnFocus) {
+        let target = trigger && !trigger.hidden ? trigger : $("sectionSearchBtn");
+        if (target && target.offsetParent === null && !$("homeSearchBtn").hidden) target = $("homeSearchBtn");
+        if (target) target.focus();
+      }
+    }
+
+    /* ---------- Artist editor ---------- */
+    let savingArtist = false;
 
     function refreshTokenUi() {
       const stored = getStoredToken();
@@ -716,9 +2020,11 @@
       if (stored) {
         input.placeholder = "Saved token on this device (leave blank to keep)";
         $("forgetTokenBtn").hidden = false;
+        $("tokenStatus").textContent = "Saved on this device";
       } else {
         input.placeholder = "github_pat_...";
         $("forgetTokenBtn").hidden = true;
+        $("tokenStatus").textContent = "Not saved on this device";
       }
       $("tokenDetails").open = !stored;
     }
@@ -734,8 +2040,73 @@
       el.textContent = message;
     }
 
+    function setFieldError(input, errorEl, message) {
+      if (message) {
+        input.setAttribute("aria-invalid", "true");
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      } else {
+        input.removeAttribute("aria-invalid");
+        errorEl.textContent = "";
+        errorEl.hidden = true;
+      }
+    }
+
+    function validateInstagramField() {
+      const input = $("fIg");
+      const errorEl = $("fIgError");
+      if (!input.value.trim()) {
+        setFieldError(input, errorEl, "");
+        return "";
+      }
+      try {
+        const handle = parseInstagramHandle(input.value);
+        setFieldError(input, errorEl, "");
+        return handle;
+      } catch (err) {
+        setFieldError(input, errorEl, err.message);
+        return null;
+      }
+    }
+
+    function validateSpotifyField() {
+      const input = $("fSpotify");
+      const errorEl = $("fSpotifyError");
+      if (!input.value.trim()) {
+        setFieldError(input, errorEl, "");
+        return "";
+      }
+      try {
+        const id = parseSpotifyId(input.value);
+        setFieldError(input, errorEl, "");
+        return id;
+      } catch (err) {
+        setFieldError(input, errorEl, err.message);
+        return null;
+      }
+    }
+
+    function setAlertMode(mode) {
+      const safe = ALERT_LABELS[mode] ? mode : "instant";
+      $("fAlert").value = safe;
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        const active = btn.dataset.alertMode === safe;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    function setSavingUi(isSaving) {
+      const saveBtn = $("saveArtistBtn");
+      saveBtn.disabled = isSaving;
+      saveBtn.textContent = isSaving ? "Saving…" : "Save to GitHub";
+      $("cancelArtistBtn").disabled = isSaving;
+      $("closeArtistBtn").disabled = isSaving;
+    }
+
     function openArtistDialog(artist = null) {
-      editingArtistId = artist ? artist.id : null;
+      state.editingArtistId = artist ? artist.id : null;
+      $("artistDialogKicker").textContent = artist ? "Editing artist" : "Add to roster";
       $("artistDialogTitle").textContent = artist ? `Edit ${artist.name_en}` : "Add artist";
       $("artistIdHint").textContent = artist
         ? `Artist ID: ${artist.id}`
@@ -745,52 +2116,66 @@
       $("fIg").value = artist ? (artist.ig_handle || "") : "";
       $("fSpotify").value = artist ? (artist.spotify_id || "") : "";
       $("fAliases").value = artist && Array.isArray(artist.aliases) ? artist.aliases.join(", ") : "";
-      $("fAlert").value = artist && ALERT_LABELS[artist.alert_mode] ? artist.alert_mode : "instant";
+      setAlertMode(artist && ALERT_LABELS[artist.alert_mode] ? artist.alert_mode : "instant");
+      setFieldError($("fNameEn"), $("fNameEnError"), "");
+      setFieldError($("fIg"), $("fIgError"), "");
+      setFieldError($("fSpotify"), $("fSpotifyError"), "");
       showArtistFormError("");
+      setSavingUi(false);
       refreshTokenUi();
       const dialog = $("artistDialog");
       if (!dialog.open) dialog.showModal();
-      $("fNameEn").focus();
+      document.documentElement.classList.add("modal-open");
+      requestAnimationFrame(() => $("artistDialogTitle").focus({ preventScroll: true }));
     }
 
-    $("artistForm").addEventListener("submit", async (event) => {
+    function requestCloseArtistDialog() {
+      if (!savingArtist) $("artistDialog").close();
+    }
+
+    async function submitArtistForm(event) {
       event.preventDefault();
       showArtistFormError("");
+
       const nameEn = $("fNameEn").value.trim();
       const nameHe = $("fNameHe").value.trim();
       const aliasesInput = $("fAliases").value;
       const alertMode = ALERT_LABELS[$("fAlert").value] ? $("fAlert").value : "instant";
+
+      let firstInvalid = null;
       if (!nameEn) {
-        showArtistFormError("English name is required.");
-        $("fNameEn").focus();
+        setFieldError($("fNameEn"), $("fNameEnError"), "Enter the artist’s English name.");
+        firstInvalid = $("fNameEn");
+      } else {
+        setFieldError($("fNameEn"), $("fNameEnError"), "");
+      }
+      const igHandle = validateInstagramField();
+      if (igHandle === null && !firstInvalid) firstInvalid = $("fIg");
+      const spotifyId = validateSpotifyField();
+      if (spotifyId === null && !firstInvalid) firstInvalid = $("fSpotify");
+      if (firstInvalid) {
+        firstInvalid.focus();
         return;
       }
-      let igHandle = "";
-      let spotifyId = "";
-      try {
-        igHandle = parseInstagramHandle($("fIg").value);
-        spotifyId = parseSpotifyId($("fSpotify").value);
-      } catch (err) {
-        showArtistFormError(err.message);
-        return;
-      }
+
       const typedToken = $("fToken").value.trim();
       const token = typedToken || getStoredToken();
       if (!token) {
         showArtistFormError("Enter a GitHub token to save changes.");
         $("tokenDetails").open = true;
+        $("tokenStatus").textContent = "Needed to save";
         $("fToken").focus();
         return;
       }
 
-      const saveBtn = $("saveArtistBtn");
-      saveBtn.disabled = true;
-      saveBtn.textContent = "Saving...";
+      savingArtist = true;
+      setSavingUi(true);
       try {
         const remoteArtists = await fetchRemoteArtists(token);
         let updated;
-        if (editingArtistId) {
-          const index = remoteArtists.findIndex((a) => a.id === editingArtistId);
+        let savedId = state.editingArtistId;
+        if (savedId) {
+          const index = remoteArtists.findIndex((a) => a.id === savedId);
           if (index === -1) {
             throw new Error("This artist is no longer in data/artists.json. Reload the page and try again.");
           }
@@ -810,10 +2195,11 @@
           if (duplicate) {
             throw new Error("An artist with this English name already exists. Edit that artist instead.");
           }
+          savedId = uniqueArtistId(slugifyArtist(nameEn), remoteArtists);
           updated = [
             ...remoteArtists,
             {
-              id: uniqueArtistId(slugifyArtist(nameEn), remoteArtists),
+              id: savedId,
               name_en: nameEn,
               name_he: nameHe,
               aliases: buildAliases(aliasesInput, nameEn, nameHe),
@@ -824,53 +2210,167 @@
             }
           ];
         }
-        const message = `${editingArtistId ? "chore: update artist" : "chore: add artist"} ${nameEn}`;
+        const message = `${state.editingArtistId ? "chore: update artist" : "chore: add artist"} ${nameEn}`;
         const sha = await commitArtists(updated, token, message);
         if (typedToken) storeToken(typedToken);
         state.artists = updated;
-        render();
-        $("artistDialog").close();
+        if ($("artistDialog").open) $("artistDialog").close();
+        renderAll();
         setNotice(
-          `Saved "${nameEn}" to GitHub (${sha.slice(0, 7)}). The live site will update in about a minute.`,
+          `Saved “${nameEn}” to GitHub (${sha.slice(0, 7)}). The live site will update in about a minute.`,
           "success"
         );
+        requestAnimationFrame(() => {
+          const target = Array.from(document.querySelectorAll("[data-edit-artist]"))
+            .find((btn) => btn.dataset.editArtist === savedId);
+          if (target) target.focus({ preventScroll: true });
+        });
       } catch (err) {
         showArtistFormError(githubErrorMessage(err));
       } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "Save to GitHub";
+        savingArtist = false;
+        setSavingUi(false);
       }
-    });
+    }
 
-    $("cancelArtistBtn").addEventListener("click", () => $("artistDialog").close());
-    $("forgetTokenBtn").addEventListener("click", () => {
-      forgetToken();
-      refreshTokenUi();
-      showArtistFormError("Saved token forgotten.");
-    });
-    $("addArtistBtn").addEventListener("click", () => openArtistDialog());
-    $("list").addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-edit-artist]");
-      if (!button) return;
-      const artist = state.artists.find((item) => item.id === button.dataset.editArtist);
-      if (artist) openArtistDialog(artist);
-    });
+    /* ---------- Data loading + events ---------- */
+    async function loadJson(url) {
+      const resp = await fetch(url, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`${url} (HTTP ${resp.status})`);
+      return resp.json();
+    }
 
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((other) => {
-          other.classList.remove("active");
-          other.setAttribute("aria-selected", "false");
-        });
-        btn.classList.add("active");
-        btn.setAttribute("aria-selected", "true");
-        state.tab = btn.dataset.tab;
-        render();
+    async function load() {
+      const [eventsRes, releasesRes, artistsRes] = await Promise.allSettled([
+        loadJson("data/events.json"),
+        loadJson("data/releases.json"),
+        loadJson("data/artists.json")
+      ]);
+      const failed = [];
+      const pick = (result, label) => {
+        if (result.status === "fulfilled" && Array.isArray(result.value)) return result.value;
+        failed.push(label);
+        return [];
+      };
+      state.events = pick(eventsRes, "shows");
+      state.releases = pick(releasesRes, "releases");
+      state.artists = pick(artistsRes, "artists");
+      state.loaded = true;
+      if (failed.length) {
+        setNotice(`Some data could not be loaded: ${failed.join(", ")}.`);
+      }
+      renderAll();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.nav));
       });
-    });
-    $("search").addEventListener("input", render);
-    $("timeFilter").addEventListener("change", render);
+
+      document.querySelectorAll(".scope-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.scope = btn.dataset.scope === "all" ? "all" : "upcoming";
+          document.querySelectorAll(".scope-btn").forEach((other) => {
+            const active = other.dataset.scope === state.scope;
+            other.classList.toggle("active", active);
+            other.setAttribute("aria-pressed", String(active));
+          });
+          renderHome();
+        });
+      });
+
+      $("homeSearchBtn").addEventListener("click", () => {
+        if (state.searchOpen) closeHomeSearch(true);
+        else openHomeSearch($("homeSearchBtn"));
+      });
+      $("sectionSearchBtn").addEventListener("click", () => openHomeSearch($("sectionSearchBtn")));
+      $("closeHomeSearch").addEventListener("click", () => closeHomeSearch(true));
+      $("clearHomeSearch").addEventListener("click", clearHomeSearch);
+      $("homeSearch").addEventListener("input", renderHome);
+      $("homeSearch").addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        if ($("homeSearch").value) clearHomeSearch();
+        else closeHomeSearch(true);
+      });
+
+      $("artistSearch").addEventListener("input", renderArtists);
+      $("artistSearch").addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && $("artistSearch").value) {
+          event.preventDefault();
+          $("artistSearch").value = "";
+          renderArtists();
+        }
+      });
+      $("clearArtistSearch").addEventListener("click", () => {
+        $("artistSearch").value = "";
+        renderArtists();
+        $("artistSearch").focus();
+      });
+      $("needsFilter").addEventListener("click", () => {
+        state.needsOnly = !state.needsOnly;
+        renderArtists();
+      });
+
+      $("addArtistDesktopBtn").addEventListener("click", () => openArtistDialog());
+      $("addArtistMobileBtn").addEventListener("click", () => openArtistDialog());
+      $("artistList").addEventListener("click", (event) => {
+        const clearBtn = event.target.closest("[data-clear-artist-filters]");
+        if (clearBtn) {
+          $("artistSearch").value = "";
+          state.needsOnly = false;
+          renderArtists();
+          $("artistSearch").focus();
+          return;
+        }
+        const button = event.target.closest("button[data-edit-artist]");
+        if (!button) return;
+        const artist = state.artists.find((item) => item.id === button.dataset.editArtist);
+        if (artist) openArtistDialog(artist);
+      });
+
+      $("artistForm").addEventListener("submit", submitArtistForm);
+      $("closeArtistBtn").addEventListener("click", requestCloseArtistDialog);
+      $("cancelArtistBtn").addEventListener("click", requestCloseArtistDialog);
+      $("artistDialog").addEventListener("click", (event) => {
+        if (event.target === $("artistDialog") && !savingArtist) $("artistDialog").close();
+      });
+      $("artistDialog").addEventListener("cancel", (event) => {
+        if (savingArtist) event.preventDefault();
+      });
+      $("artistDialog").addEventListener("close", () => {
+        document.documentElement.classList.remove("modal-open");
+        state.editingArtistId = null;
+        showArtistFormError("");
+      });
+      $("forgetTokenBtn").addEventListener("click", () => {
+        forgetToken();
+        refreshTokenUi();
+        showArtistFormError("Saved token forgotten.");
+        $("fToken").focus();
+      });
+
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setAlertMode(btn.dataset.alertMode));
+      });
+      $("fIg").addEventListener("blur", validateInstagramField);
+      $("fIg").addEventListener("input", () => {
+        if ($("fIg").getAttribute("aria-invalid") === "true") validateInstagramField();
+      });
+      $("fSpotify").addEventListener("blur", validateSpotifyField);
+      $("fSpotify").addEventListener("input", () => {
+        if ($("fSpotify").getAttribute("aria-invalid") === "true") validateSpotifyField();
+      });
+      $("fNameEn").addEventListener("input", () => {
+        if ($("fNameEn").value.trim()) setFieldError($("fNameEn"), $("fNameEnError"), "");
+      });
+    }
+
+    initTheme();
     $("repoLabel").textContent = `${REPO.owner}/${REPO.repo}`;
+    bindEvents();
+    syncNav();
+    syncSearchUi();
     load();
   </script>
 </body>
