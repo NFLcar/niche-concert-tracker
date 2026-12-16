@@ -193,18 +193,6 @@
     "needs_mapping": true
   },
   {
-    "id": "hidden-yidden",
-    "name_en": "Hidden Yidden",
-    "name_he": "",
-    "aliases": [
-      "Hidden Yidden"
-    ],
-    "spotify_id": "",
-    "ig_handle": "",
-    "alert_mode": "instant",
-    "needs_mapping": true
-  },
-  {
     "id": "yechiel-schron",
     "name_en": "Yechiel Schron",
     "name_he": "",
