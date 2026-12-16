@@ -5,6 +5,25 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Niche Concerts (Israel)
 X-WR-TIMEZONE:Asia/Jerusalem
 BEGIN:VEVENT
+UID:92e8ad7c26bccfc7@niche-concert-tracker
+DTSTAMP:20261216T073451Z
+DTSTART;VALUE=DATE:20261216
+SUMMARY:Bar Tzabary: Bar Tzabary
+LOCATION:Heichal HaTarbut Yavne\, Yavne
+URL:https://live.tickchak.co.il/shows/event/eALDYdoQx
+DESCRIPTION:Time: 20:30 — https://live.tickchak.co.il/shows/event/eALDYdo
+ Qx
+END:VEVENT
+BEGIN:VEVENT
+UID:056063fa2ebb346d@niche-concert-tracker
+DTSTAMP:20261216T073449Z
+DTSTART;VALUE=DATE:20261219
+SUMMARY:Bar Tzabary: בר צברי - Bar Tzabary
+LOCATION:למי רוק בר\, Israel
+URL:https://www.instagram.com/p/Dckxs8xC8GT/
+DESCRIPTION:https://www.instagram.com/p/Dckxs8xC8GT/
+END:VEVENT
+BEGIN:VEVENT
 UID:d8e51313a5d0f506@niche-concert-tracker
 DTSTAMP:20261215T220016Z
 DTSTART;VALUE=DATE:20261223
