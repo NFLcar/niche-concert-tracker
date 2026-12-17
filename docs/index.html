@@ -561,14 +561,6 @@
     .release-art.art-b { background: var(--art-b); }
     .release-art.art-c { background: var(--art-c); }
     .release-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .release-art::before {
-      content: ""; position: absolute; top: 50%; right: -8px; width: 34px; height: 34px;
-      transform: translateY(-50%); border-radius: 50%; border: 2px solid var(--art-ink);
-      background: radial-gradient(circle at 50% 50%, #14213D 0 3px, #F7F4EC 3.5px 6px, #14213D 6.5px 100%);
-    }
-    .release-art.art-b::before {
-      background: radial-gradient(circle at 50% 50%, #14213D 0 3px, #F4B942 3.5px 6px, #F7F4EC 6.5px 100%);
-    }
     .release-arrow { color: var(--muted); padding: 2px; }
     a.release-card:hover .release-arrow { color: var(--link); }
     .release-kind-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-bottom: 4px; }
