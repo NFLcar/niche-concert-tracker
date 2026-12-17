@@ -15,6 +15,15 @@ DESCRIPTION:Time: 20:30 — https://web.vibez.io/events/20dff9ed-ad5a-4c40-
  b48c-4ec89f24bb9f
 END:VEVENT
 BEGIN:VEVENT
+UID:80329e0445a28e96@niche-concert-tracker
+DTSTAMP:20261217T123352Z
+DTSTART;VALUE=DATE:20261227
+SUMMARY:Eitan Katz: Eitan Katz Live at The Terminal at The First Station!
+LOCATION:The Terminal at The First Station\, Jerusalem
+URL:https://web.vibez.io/events/EitanKatzTerminal
+DESCRIPTION:https://web.vibez.io/events/EitanKatzTerminal
+END:VEVENT
+BEGIN:VEVENT
 UID:b925600ccfdd373b@niche-concert-tracker
 DTSTAMP:20261215T220016Z
 DTSTART;VALUE=DATE:20270112

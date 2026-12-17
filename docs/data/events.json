@@ -17,6 +17,23 @@
     "country": "Israel"
   },
   {
+    "id": "80329e0445a28e96",
+    "artist_id": "eitan-katz",
+    "artist_name": "Eitan Katz",
+    "title": "Eitan Katz Live at The Terminal at The First Station!",
+    "date": "2026-12-27",
+    "time": "",
+    "city": "Jerusalem",
+    "venue": "The Terminal at The First Station",
+    "country": "Israel",
+    "ticket_url": "https://web.vibez.io/events/EitanKatzTerminal",
+    "source_type": "ticketing",
+    "source_url": "https://web.vibez.io/events/EitanKatzTerminal",
+    "confidence": 0.95,
+    "discovered_at": "2026-12-17T12:33:52.838522+00:00",
+    "notified": true
+  },
+  {
     "id": "b925600ccfdd373b",
     "artist_id": "shmuel",
     "artist_name": "Shmuel",
