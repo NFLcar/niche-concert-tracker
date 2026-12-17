@@ -421,5 +421,17 @@
     "ig_handle": "shmuelofficial",
     "alert_mode": "instant",
     "needs_mapping": false
+  },
+  {
+    "id": "gelf",
+    "name_en": "Gelf",
+    "name_he": "",
+    "aliases": [
+      "Gelf"
+    ],
+    "spotify_id": "",
+    "ig_handle": "",
+    "alert_mode": "instant",
+    "needs_mapping": true
   }
 ]
