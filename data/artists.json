@@ -421,18 +421,5 @@
     "ig_handle": "shmuelofficial",
     "alert_mode": "instant",
     "needs_mapping": false
-  },
-  {
-    "id": "bar-tzabary",
-    "name_en": "Bar Tzabary",
-    "name_he": "בר צברי",
-    "aliases": [
-      "Bar Tzabary",
-      "בר צברי"
-    ],
-    "spotify_id": "3lDTgudSVNR05wyiJ1RptF",
-    "ig_handle": "bartzabary",
-    "alert_mode": "instant",
-    "needs_mapping": false
   }
 ]
