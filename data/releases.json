@@ -48,18 +48,6 @@
     "image_url": "https://i.scdn.co/image/ab67616d0000b27387b199e774bbe925d1044231"
   },
   {
-    "id": "sp-3LfJCJyskBdavl1BF8aXL1",
-    "artist_id": "bar-tzabary",
-    "artist_name": "Bar Tzabary",
-    "title": "פוקר",
-    "release_type": "single",
-    "release_date": "2026-12-08",
-    "url": "https://open.spotify.com/album/3LfJCJyskBdavl1BF8aXL1",
-    "discovered_at": "2026-12-16T21:07:09.553755+00:00",
-    "notified": true,
-    "image_url": "https://i.scdn.co/image/ab67616d0000b273ea584959b73d535b386295cf"
-  },
-  {
     "id": "sp-2cRQmrAKhzSutDn5pgfQvk",
     "artist_id": "ekev",
     "artist_name": "EKEV",
@@ -106,18 +94,6 @@
     "discovered_at": "2026-12-16T21:07:05.926382+00:00",
     "notified": true,
     "image_url": "https://i.scdn.co/image/ab67616d0000b273d5b974290fe0acdac66425d2"
-  },
-  {
-    "id": "sp-5Sh59RAKerAXW0FAWeLE24",
-    "artist_id": "bar-tzabary",
-    "artist_name": "Bar Tzabary",
-    "title": "ארץ נהדרת Live",
-    "release_type": "single",
-    "release_date": "2026-11-22",
-    "url": "https://open.spotify.com/album/5Sh59RAKerAXW0FAWeLE24",
-    "discovered_at": "2026-12-16T21:07:09.553773+00:00",
-    "notified": true,
-    "image_url": "https://i.scdn.co/image/ab67616d0000b2733275eda68fed53da11667904"
   },
   {
     "id": "sp-0U8CPhKZNOlk6kehFe3fX7",
@@ -192,18 +168,6 @@
     "image_url": "https://i.scdn.co/image/ab67616d0000b2739deb264fd61f98f8d1bd7a39"
   },
   {
-    "id": "sp-1Olafpyuw8h8oQauS4DrR1",
-    "artist_id": "bar-tzabary",
-    "artist_name": "Bar Tzabary",
-    "title": "אברהם יצחק יעקב",
-    "release_type": "single",
-    "release_date": "2026-10-28",
-    "url": "https://open.spotify.com/album/1Olafpyuw8h8oQauS4DrR1",
-    "discovered_at": "2026-12-16T21:07:09.553778+00:00",
-    "notified": true,
-    "image_url": "https://i.scdn.co/image/ab67616d0000b273d79e902fd6dabbb6bb93e338"
-  },
-  {
     "id": "sp-6xslbKGsOSt3oef5sN5xob",
     "artist_id": "chaim-ghoori",
     "artist_name": "Chaim Ghoori",
@@ -262,18 +226,6 @@
     "discovered_at": "2026-12-16T21:07:05.926399+00:00",
     "notified": true,
     "image_url": "https://i.scdn.co/image/ab67616d0000b27398ffc24a88bb89537194744c"
-  },
-  {
-    "id": "sp-3s1JMIVeVdOI4dW84obXah",
-    "artist_id": "bar-tzabary",
-    "artist_name": "Bar Tzabary",
-    "title": "כל יום שעובר לייב",
-    "release_type": "single",
-    "release_date": "2026-10-08",
-    "url": "https://open.spotify.com/album/3s1JMIVeVdOI4dW84obXah",
-    "discovered_at": "2026-12-16T21:07:09.553782+00:00",
-    "notified": true,
-    "image_url": "https://i.scdn.co/image/ab67616d0000b2739a70e1cc59c98c832ab9aca8"
   },
   {
     "id": "sp-6Ge2Dap6v63ezzYpmEHIuG",

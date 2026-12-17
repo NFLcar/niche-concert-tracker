@@ -90,6 +90,20 @@ def save_json(path: Path, data) -> None:
     )
 
 
+def prune_orphaned_data(
+    artists: list[dict],
+    events: list[dict],
+    releases: list[dict],
+) -> tuple[list[dict], list[dict], int, int]:
+    """Drop shows and releases whose artist is no longer on the roster."""
+    artist_ids = {a.get("id") for a in artists if a.get("id")}
+    events_kept = [e for e in events if e.get("artist_id") in artist_ids]
+    releases_kept = [r for r in releases if r.get("artist_id") in artist_ids]
+    removed_events = len(events) - len(events_kept)
+    removed_releases = len(releases) - len(releases_kept)
+    return events_kept, releases_kept, removed_events, removed_releases
+
+
 def stable_id(*parts: str) -> str:
     raw = "|".join(p.strip().lower() for p in parts if p)
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
@@ -656,6 +670,9 @@ def run_digest() -> None:
     artists = load_json(DATA_DIR / "artists.json", [])
     events = load_json(DATA_DIR / "events.json", [])
     releases = load_json(DATA_DIR / "releases.json", [])
+    events, releases, removed_events, removed_releases = prune_orphaned_data(artists, events, releases)
+    if removed_events or removed_releases:
+        print(f"[Poll] Pruned {removed_events} shows and {removed_releases} releases for removed artists.")
     artists_by_id = {a["id"]: a for a in artists}
     release_window = env_int("DIGEST_RELEASE_DAYS", DEFAULT_DIGEST_RELEASE_DAYS)
 
@@ -722,6 +739,9 @@ def run_poll(digest_only: bool = False) -> None:
     artists = load_json(DATA_DIR / "artists.json", [])
     events = load_json(DATA_DIR / "events.json", [])
     releases = load_json(DATA_DIR / "releases.json", [])
+    events, releases, removed_events, removed_releases = prune_orphaned_data(artists, events, releases)
+    if removed_events or removed_releases:
+        print(f"[Poll] Pruned {removed_events} shows and {removed_releases} releases for removed artists.")
     backfill_release_images(releases)
     state = load_json(
         DATA_DIR / "state.json",

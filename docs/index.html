@@ -1209,7 +1209,7 @@
             <svg class="icon-sm danger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
           </summary>
           <div class="danger-content">
-            <p class="hint">Removes <strong id="deleteName">this artist</strong> from <code>data/artists.json</code> and <code>docs/data/artists.json</code>. Existing shows and songs stay in the data.</p>
+            <p class="hint">Removes <strong id="deleteName">this artist</strong> from the roster and deletes their shows and releases from the data files.</p>
             <button type="button" id="deleteArtistBtn" class="btn btn-danger">Delete artist</button>
             <div id="deleteConfirm" class="delete-confirm" hidden>
               <p id="deleteConfirmText">Delete this artist?</p>
@@ -1409,34 +1409,39 @@
       return data;
     }
 
-    async function fetchRemoteArtists(token) {
+    async function fetchRemoteJson(path, token) {
       const data = await githubFetch(
-        `/contents/data/artists.json?ref=${encodeURIComponent(REPO.branch)}&t=${Date.now()}`,
+        `/contents/${path}?ref=${encodeURIComponent(REPO.branch)}&t=${Date.now()}`,
         token
       );
       const content = String(data.content || "").replace(/\s/g, "");
-      if (!content) throw new Error("Could not read data/artists.json from GitHub.");
+      if (!content) throw new Error(`Could not read ${path} from GitHub.`);
       const binary = atob(content);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
       const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (!Array.isArray(parsed)) throw new Error("data/artists.json is not a list.");
+      if (!Array.isArray(parsed)) throw new Error(`${path} is not a list.`);
       return parsed;
     }
 
-    async function commitArtists(artists, token, message) {
+    async function fetchRemoteArtists(token) {
+      return fetchRemoteJson("data/artists.json", token);
+    }
+
+    async function commitJsonFiles(files, token, message) {
       const ref = await githubFetch(`/git/ref/heads/${encodeURIComponent(REPO.branch)}`, token);
       const headSha = ref.object.sha;
       const headCommit = await githubFetch(`/git/commits/${headSha}`, token);
-      const content = `${JSON.stringify(artists, null, 2)}\n`;
       const tree = await githubFetch("/git/trees", token, {
         method: "POST",
         body: JSON.stringify({
           base_tree: headCommit.tree.sha,
-          tree: [
-            { path: "data/artists.json", mode: "100644", type: "blob", content },
-            { path: "docs/data/artists.json", mode: "100644", type: "blob", content }
-          ]
+          tree: Object.entries(files).map(([path, value]) => ({
+            path,
+            mode: "100644",
+            type: "blob",
+            content: `${JSON.stringify(value, null, 2)}\n`
+          }))
         })
       });
       const commit = await githubFetch("/git/commits", token, {
@@ -1448,6 +1453,14 @@
         body: JSON.stringify({ sha: commit.sha, force: false })
       });
       return commit.sha;
+    }
+
+    async function commitArtists(artists, token, message) {
+      return commitJsonFiles(
+        { "data/artists.json": artists, "docs/data/artists.json": artists },
+        token,
+        message
+      );
     }
 
     function githubErrorMessage(err) {
@@ -2192,8 +2205,10 @@
     function showDeleteConfirm() {
       const artist = state.artists.find((item) => item.id === state.editingArtistId);
       if (!artist || savingArtist) return;
+      const shows = state.events.filter((item) => item.artist_id === artist.id).length;
+      const releases = state.releases.filter((item) => item.artist_id === artist.id).length;
       $("deleteConfirmText").textContent =
-        `Delete ${artist.name_en} from the roster? This can’t be undone from the dashboard.`;
+        `Delete ${artist.name_en} from the roster, along with ${shows} show${shows === 1 ? "" : "s"} and ${releases} release${releases === 1 ? "" : "s"}? This can’t be undone from the dashboard.`;
       $("deleteArtistBtn").hidden = true;
       $("deleteConfirm").hidden = false;
       $("cancelDeleteBtn").focus();
@@ -2221,18 +2236,39 @@
       const deleteBtn = $("confirmDeleteBtn");
       deleteBtn.textContent = "Deleting…";
       try {
-        const remoteArtists = await fetchRemoteArtists(token);
+        const [remoteArtists, remoteEvents, remoteReleases] = await Promise.all([
+          fetchRemoteArtists(token),
+          fetchRemoteJson("data/events.json", token),
+          fetchRemoteJson("data/releases.json", token)
+        ]);
         if (!remoteArtists.some((item) => item.id === artist.id)) {
           throw new Error("This artist is no longer in data/artists.json. Reload the page and try again.");
         }
-        const updated = remoteArtists.filter((item) => item.id !== artist.id);
-        const sha = await commitArtists(updated, token, `chore: remove artist ${artist.name_en}`);
+        const updatedArtists = remoteArtists.filter((item) => item.id !== artist.id);
+        const updatedEvents = remoteEvents.filter((item) => item.artist_id !== artist.id);
+        const updatedReleases = remoteReleases.filter((item) => item.artist_id !== artist.id);
+        const removedEvents = remoteEvents.length - updatedEvents.length;
+        const removedReleases = remoteReleases.length - updatedReleases.length;
+        const sha = await commitJsonFiles(
+          {
+            "data/artists.json": updatedArtists,
+            "docs/data/artists.json": updatedArtists,
+            "data/events.json": updatedEvents,
+            "docs/data/events.json": updatedEvents,
+            "data/releases.json": updatedReleases,
+            "docs/data/releases.json": updatedReleases
+          },
+          token,
+          `chore: remove artist ${artist.name_en} and their shows/releases`
+        );
         if (typedToken) storeToken(typedToken);
-        state.artists = updated;
+        state.artists = updatedArtists;
+        state.events = updatedEvents;
+        state.releases = updatedReleases;
         if ($("artistDialog").open) $("artistDialog").close();
         renderAll();
         setNotice(
-          `Removed “${artist.name_en}” from GitHub (${sha.slice(0, 7)}). The live site will update in about a minute.`,
+          `Removed “${artist.name_en}” plus ${removedEvents} show${removedEvents === 1 ? "" : "s"} and ${removedReleases} release${removedReleases === 1 ? "" : "s"} from GitHub (${sha.slice(0, 7)}). The live site will update in about a minute.`,
           "success"
         );
         requestAnimationFrame(() => $("artistsHeading").focus({ preventScroll: true }));

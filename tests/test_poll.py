@@ -514,5 +514,40 @@ class PollTicketingTests(unittest.TestCase):
         search.assert_not_called()
 
 
+class PruneOrphanedDataTests(unittest.TestCase):
+    def test_drops_shows_and_releases_of_removed_artists(self):
+        artists = [{"id": "keep"}, {"id": "other"}]
+        events = [
+            {"id": "e1", "artist_id": "keep"},
+            {"id": "e2", "artist_id": "gone"},
+            {"id": "e3", "artist_id": "other"},
+        ]
+        releases = [
+            {"id": "r1", "artist_id": "gone"},
+            {"id": "r2", "artist_id": "keep"},
+        ]
+
+        kept_events, kept_releases, removed_events, removed_releases = poll.prune_orphaned_data(
+            artists, events, releases
+        )
+
+        self.assertEqual([e["id"] for e in kept_events], ["e1", "e3"])
+        self.assertEqual([r["id"] for r in kept_releases], ["r2"])
+        self.assertEqual(removed_events, 1)
+        self.assertEqual(removed_releases, 1)
+
+    def test_missing_artist_id_is_dropped(self):
+        kept_events, kept_releases, removed_events, removed_releases = poll.prune_orphaned_data(
+            [{"id": "keep"}],
+            [{"id": "e1"}, {"id": "e2", "artist_id": "keep"}],
+            [{"id": "r1"}],
+        )
+
+        self.assertEqual([e["id"] for e in kept_events], ["e2"])
+        self.assertEqual(kept_releases, [])
+        self.assertEqual(removed_events, 1)
+        self.assertEqual(removed_releases, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
