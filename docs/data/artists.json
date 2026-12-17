@@ -430,8 +430,8 @@
       "Gelf"
     ],
     "spotify_id": "",
-    "ig_handle": "",
+    "ig_handle": "gelf___",
     "alert_mode": "instant",
-    "needs_mapping": true
+    "needs_mapping": false
   }
 ]
