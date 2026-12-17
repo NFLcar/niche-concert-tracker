@@ -402,6 +402,25 @@ def event_quality_issue(ext: dict, artist_name: str, source_type: str, source_ur
     return ""
 
 
+PAGE_DATES_RE = re.compile(r"Dates on page: ([^\n]+)")
+
+
+def align_event_year(extracted: dict, hints: str) -> dict:
+    """Trust explicit page dates when the extractor guessed a different year."""
+    date = str((extracted or {}).get("date") or "").strip()
+    if len(date) != 10:
+        return extracted
+    match = PAGE_DATES_RE.search(hints or "")
+    if not match:
+        return extracted
+    for candidate in (part.strip() for part in match.group(1).split(",")):
+        if len(candidate) >= 10 and candidate[5:10] == date[5:10] and candidate[:4] != date[:4]:
+            corrected = dict(extracted)
+            corrected["date"] = candidate[:10]
+            return corrected
+    return extracted
+
+
 def fetch_page_hints(url: str) -> str:
     """Fetch a ticketing page and return compact metadata/visible text for Gemini."""
     try:
@@ -490,7 +509,10 @@ def poll_ticketing(artists: list[dict], state: dict, today_iso: str) -> list[tup
                 continue
 
             seen_urls.add(url)
-            if not extracted or (extracted.get("date") and extracted["date"] < today_iso):
+            if not extracted:
+                continue
+            extracted = align_event_year(extracted, hints)
+            if extracted.get("date") and extracted["date"] < today_iso:
                 continue
             reason = event_quality_issue(extracted, artist["name_en"], "ticketing", url, today_iso)
             if reason:

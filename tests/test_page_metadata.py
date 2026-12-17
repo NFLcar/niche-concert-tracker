@@ -101,6 +101,13 @@ class ExtractPageHintsTests(unittest.TestCase):
         self.assertNotIn("color:red", hints)
         self.assertNotIn("window.tracker", hints)
 
+    def test_includes_iso_dates_from_scripts(self):
+        html = """<html><head><title>Vibez event</title></head><body>
+        <script>self.__next_f.push([1,"{\\"start\\":\\"2025-12-27T18:00:00\\"}"])</script>
+        </body></html>"""
+        hints = extract_page_hints(html, url="https://web.vibez.io/events/x")
+        self.assertIn("Dates on page: 2025-12-27", hints)
+
     def test_handles_graph_and_malformed_json_ld(self):
         html = """<html><head><script type="application/ld+json">{bad json</script>
         <script type="application/ld+json">{"@graph": [

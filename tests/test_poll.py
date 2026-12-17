@@ -549,5 +549,26 @@ class PruneOrphanedDataTests(unittest.TestCase):
         self.assertEqual(removed_releases, 1)
 
 
+class AlignEventYearTests(unittest.TestCase):
+    def test_uses_page_year_when_month_and_day_match(self):
+        extracted = {"date": "2026-12-27"}
+        hints = "Dates on page: 2025-12-27, 2025-12-28"
+        self.assertEqual(poll.align_event_year(extracted, hints)["date"], "2025-12-27")
+
+    def test_leaves_date_alone_when_page_has_no_match(self):
+        extracted = {"date": "2026-12-27"}
+        self.assertEqual(
+            poll.align_event_year(extracted, "Dates on page: 2025-12-20")["date"],
+            "2026-12-27",
+        )
+
+    def test_no_page_dates_keeps_extracted_date(self):
+        extracted = {"date": "2026-12-27"}
+        self.assertEqual(
+            poll.align_event_year(extracted, "Page title: X")["date"],
+            "2026-12-27",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

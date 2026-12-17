@@ -18,6 +18,8 @@ TICKETING_DOMAINS = (
 
 INSTAGRAM_DOMAINS = ("instagram.com",)
 
+_ISO_DATETIME_RE = re.compile(r"\b(20\d{2})-(\d{2})-(\d{2})[T ]\d{2}:\d{2}")
+
 _RELEVANT_META = (
     ("og:title", "OG title"),
     ("og:description", "OG description"),
@@ -52,6 +54,16 @@ def is_instagram_url(url: str) -> bool:
 
 def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
+
+
+def page_iso_dates(html: str, limit: int = 5) -> list[str]:
+    """Return distinct YYYY-MM-DD dates from ISO datetimes anywhere in the page."""
+    dates: list[str] = []
+    for match in _ISO_DATETIME_RE.finditer(html or ""):
+        day = match.group(0)[:10]
+        if day not in dates:
+            dates.append(day)
+    return dates[:limit]
 
 
 class _PageHTMLParser(HTMLParser):
@@ -254,6 +266,10 @@ def extract_page_hints(html: str, url: str = "", max_text: int = 2500) -> str:
         value = parser.meta.get(key, "")
         if value and value != title:
             lines.append(f"{label}: {value}")
+
+    dates = page_iso_dates(html)
+    if dates:
+        lines.append(f"Dates on page: {', '.join(dates)}")
 
     events = _find_json_ld_events(parser.json_ld)
     for event_lines in events[:3]:
