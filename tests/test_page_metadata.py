@@ -16,6 +16,7 @@ class TicketingUrlTests(unittest.TestCase):
             "https://eventbuzz.co.il/zerosugar",
             "https://go-show.co.il/event/1",
             "https://www.makore.co.il/browse/venue/x",
+            "https://web.vibez.io/events/20dff9ed-ad5a-4c40-b48c-4ec89f24bb9f",
             "http://TICKCHAK.CO.IL/1?ref=nwc",
         ):
             with self.subTest(url=url):

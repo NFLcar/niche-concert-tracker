@@ -5,34 +5,14 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Niche Concerts (Israel)
 X-WR-TIMEZONE:Asia/Jerusalem
 BEGIN:VEVENT
-UID:92e8ad7c26bccfc7@niche-concert-tracker
-DTSTAMP:20261216T073451Z
-DTSTART;VALUE=DATE:20261216
-SUMMARY:Bar Tzabary: Bar Tzabary
-LOCATION:Heichal HaTarbut Yavne\, Yavne
-URL:https://live.tickchak.co.il/shows/event/eALDYdoQx
-DESCRIPTION:Time: 20:30 — https://live.tickchak.co.il/shows/event/eALDYdo
- Qx
-END:VEVENT
-BEGIN:VEVENT
-UID:056063fa2ebb346d@niche-concert-tracker
-DTSTAMP:20261216T073449Z
-DTSTART;VALUE=DATE:20261219
-SUMMARY:Bar Tzabary: בר צברי - Bar Tzabary
-LOCATION:למי רוק בר\, Israel
-URL:https://www.instagram.com/p/Dckxs8xC8GT/
-DESCRIPTION:https://www.instagram.com/p/Dckxs8xC8GT/
-END:VEVENT
-BEGIN:VEVENT
 UID:d8e51313a5d0f506@niche-concert-tracker
 DTSTAMP:20261215T220016Z
 DTSTART;VALUE=DATE:20261223
 SUMMARY:Dovid Rotberg: Gelf Live at The Terminal with Dovid Rotberg
 LOCATION:התחנה הראשונה\, ירושלים
-URL:https://www.makore.co.il/browse/venue/%D7%94%D7%AA%D7%97%D7%A0%D7%94-%D
- 7%94%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94
-DESCRIPTION:Time: 20:30 — https://www.makore.co.il/browse/venue/%D7%94%D7
- %AA%D7%97%D7%A0%D7%94-%D7%94%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94
+URL:https://web.vibez.io/events/20dff9ed-ad5a-4c40-b48c-4ec89f24bb9f
+DESCRIPTION:Time: 20:30 — https://web.vibez.io/events/20dff9ed-ad5a-4c40-
+ b48c-4ec89f24bb9f
 END:VEVENT
 BEGIN:VEVENT
 UID:b925600ccfdd373b@niche-concert-tracker

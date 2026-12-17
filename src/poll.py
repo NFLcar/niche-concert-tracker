@@ -33,7 +33,7 @@ ICS_PATH = ROOT / "docs" / "feed.ics"
 
 TICKETING_SITES = (
     "site:tickchak.co.il OR site:eventer.co.il OR site:eventbuzz.co.il "
-    "OR site:go-show.co.il OR site:makore.co.il"
+    "OR site:go-show.co.il OR site:makore.co.il OR site:vibez.io"
 )
 
 USER_AGENT = (

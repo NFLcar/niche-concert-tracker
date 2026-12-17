@@ -13,6 +13,7 @@ TICKETING_DOMAINS = (
     "eventbuzz.co.il",
     "go-show.co.il",
     "makore.co.il",
+    "vibez.io",
 )
 
 INSTAGRAM_DOMAINS = ("instagram.com",)
