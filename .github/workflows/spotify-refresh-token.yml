@@ -1,24 +1,36 @@
-name: Spotify refresh token
+name: Spotify Refresh Token
 
 on:
   workflow_dispatch:
     inputs:
       code:
-        description: 'Authorization code from Spotify'
+        description: "Spotify authorization code (the ?code= value from the callback URL)"
         required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
-          python-version: '3.x'
-      - run: pip install requests
-      - run: |
-          export SPOTIFY_CLIENT_ID="${{ secrets.SPOTIFY_CLIENT_ID }}"
-          export SPOTIFY_CLIENT_SECRET="${{ secrets.SPOTIFY_CLIENT_SECRET }}"
-          export SPOTIFY_AUTH_CODE="${{ inputs.code }}"
-          export SPOTIFY_REDIRECT_URI="https://nflcar.github.io/callback"
-          python src/get_spotify_refresh.py
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Exchange Spotify code and save refresh token
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REDIRECT_URI: "https://nflcar.github.io/callback"
+          SPOTIFY_AUTH_CODE: ${{ inputs.code }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
+        run: python src/get_spotify_refresh.py
