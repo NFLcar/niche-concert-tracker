@@ -1,5 +1,17 @@
 [
   {
+    "id": "sp-1rw1HLu7fRX0ds1WgZTQ1U",
+    "artist_id": "gabe-bauman",
+    "artist_name": "Gabe Bauman",
+    "title": "Heaven On Earth",
+    "release_type": "single",
+    "release_date": "2026-12-20",
+    "url": "https://open.spotify.com/album/1rw1HLu7fRX0ds1WgZTQ1U",
+    "image_url": "https://i.scdn.co/image/ab67616d0000b273b03d0a8d62ae91d7393240da",
+    "discovered_at": "2026-12-20T11:43:48.564642+00:00",
+    "notified": true
+  },
+  {
     "id": "sp-22FCv5xJfWQHinw9ijDMHK",
     "artist_id": "moshe-auslander",
     "artist_name": "Moshe Auslander",
