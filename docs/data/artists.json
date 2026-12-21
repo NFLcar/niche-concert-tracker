@@ -433,5 +433,19 @@
     "ig_handle": "gelf___",
     "alert_mode": "instant",
     "needs_mapping": false
+  },
+  {
+    "id": "shulem-lemmer",
+    "name_en": "Shulem Lemmer",
+    "name_he": "שלום למר",
+    "aliases": [
+      "Shulem Lemmer",
+      "Shulem",
+      "שלום למר"
+    ],
+    "spotify_id": "02BcGKNPZSJt3NdBqNG09z",
+    "ig_handle": "iamshulem",
+    "alert_mode": "instant",
+    "needs_mapping": false
   }
 ]
