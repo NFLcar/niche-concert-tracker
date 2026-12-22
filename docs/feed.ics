@@ -24,4 +24,15 @@ URL:https://live.tickchak.co.il/shows/event/eWxakeaDn
 DESCRIPTION:Time: 21:30 — https://live.tickchak.co.il/shows/event/eWxakea
  Dn
 END:VEVENT
+BEGIN:VEVENT
+UID:13cc780fc3fd4823@niche-concert-tracker
+DTSTAMP:20261222T133954Z
+DTSTART;VALUE=DATE:20270228
+SUMMARY:Shulem Lemmer: שולם למר בהיכל התרבות בית שמ
+ ש
+LOCATION:היכל התרבות בית שמש\, בית שמש
+URL:https://live.tickchak.co.il/shows/event/eAjNdAlkL
+DESCRIPTION:Time: 20:30 — https://live.tickchak.co.il/shows/event/eAjNdAl
+ kL
+END:VEVENT
 END:VCALENDAR

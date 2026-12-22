@@ -32,5 +32,22 @@
     "discovered_at": "2026-12-15T22:00:16.163811+00:00",
     "notified": true,
     "country": "Israel"
+  },
+  {
+    "id": "13cc780fc3fd4823",
+    "artist_id": "shulem-lemmer",
+    "artist_name": "Shulem Lemmer",
+    "title": "שולם למר בהיכל התרבות בית שמש",
+    "date": "2027-02-28",
+    "time": "20:30",
+    "city": "בית שמש",
+    "venue": "היכל התרבות בית שמש",
+    "country": "Israel",
+    "ticket_url": "https://live.tickchak.co.il/shows/event/eAjNdAlkL",
+    "source_type": "ticketing",
+    "source_url": "https://live.tickchak.co.il/shows/event/eAjNdAlkL",
+    "confidence": 1.0,
+    "discovered_at": "2026-12-22T13:39:54.939216+00:00",
+    "notified": true
   }
 ]
