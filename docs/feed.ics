@@ -35,4 +35,13 @@ URL:https://live.tickchak.co.il/shows/event/eAjNdAlkL
 DESCRIPTION:Time: 20:30 — https://live.tickchak.co.il/shows/event/eAjNdAl
  kL
 END:VEVENT
+BEGIN:VEVENT
+UID:1f8dfee6583be244@niche-concert-tracker
+DTSTAMP:20261223T131639Z
+DTSTART;VALUE=DATE:20270906
+SUMMARY:Eitan Katz: Live In Jerusalem 4
+LOCATION:Binyanei HaUma\, Jerusalem
+URL:https://www.instagram.com/p/DMPJJt_y3XZ/
+DESCRIPTION:https://www.instagram.com/p/DMPJJt_y3XZ/
+END:VEVENT
 END:VCALENDAR

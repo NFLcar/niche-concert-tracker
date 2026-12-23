@@ -49,5 +49,22 @@
     "confidence": 1.0,
     "discovered_at": "2026-12-22T13:39:54.939216+00:00",
     "notified": true
+  },
+  {
+    "id": "1f8dfee6583be244",
+    "artist_id": "eitan-katz",
+    "artist_name": "Eitan Katz",
+    "title": "Live In Jerusalem 4",
+    "date": "2027-09-06",
+    "time": "",
+    "city": "Jerusalem",
+    "venue": "Binyanei HaUma",
+    "country": "Israel",
+    "ticket_url": "https://www.instagram.com/p/DMPJJt_y3XZ/",
+    "source_type": "instagram",
+    "source_url": "https://www.instagram.com/p/DMPJJt_y3XZ/",
+    "confidence": 0.95,
+    "discovered_at": "2026-12-23T13:16:39.615338+00:00",
+    "notified": true
   }
 ]
